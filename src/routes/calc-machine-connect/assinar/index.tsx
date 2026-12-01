@@ -35,6 +35,15 @@ type Plano = {
   cartao_parcelas_max?: number; // > 1 = cartao em ate N vezes (cobranca unica, nao renova)
 };
 
+// Kit "Connect + CCT": o nome do produto leva "+ CCT".
+const ehKitCct = (p: Plano) => /\+\s*cct\b/i.test(p.name || "");
+const ehMensal = (p: Plano) => /mensal/i.test(`${p.label} ${p.name}`);
+// O kit mensal veio cadastrado com a descrição só do Connect; mostra o mesmo texto do kit anual.
+const subtituloPlano = (p: Plano) =>
+  ehKitCct(p) && !/cct/i.test(p.description || "")
+    ? "CALC MACHINE CONNECT e CCT - CLUBE DO CÁLCULO TRABALHISTA"
+    : p.description || p.name;
+
 const brl = (v: number) => Number(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 const esc = (s: unknown) =>
   String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] as string);
@@ -100,7 +109,7 @@ function Assinar() {
         const aVista = pix && p.prices[pix] ? `<small>À vista no Pix: ${brl(p.prices[pix])}</small>` : "";
         const l = document.createElement("label");
         l.className = "opcao";
-        l.innerHTML = `<input type="radio" name="plano" value="${esc(p.id)}"><div>${esc(p.label)}<small>${esc(p.description || p.name)}</small></div><span class="v">${principal}${aVista}</span>`;
+        l.innerHTML = `<input type="radio" name="plano" value="${esc(p.id)}"><div>${esc(p.label)}<small>${esc(subtituloPlano(p))}</small></div><span class="v">${principal}${aVista}</span>`;
         el.appendChild(l);
       });
       plano = planos.find((p) => String(p.id) === String(preferido)) || planos[0];
@@ -117,8 +126,10 @@ function Assinar() {
       try {
         const d = await (await fetch(`${API}/plans`)).json();
         if (cancelado) return;
-        // Mostra apenas o plano Anual (esconde o Mensal) — oferta de lançamento.
-        planos = (d.plans || []).filter((p: Plano) => !/mensal/i.test(`${p.label} ${p.name}`));
+        // Anuais primeiro (o primeiro fica pré-selecionado), depois os mensais (Connect e Connect + CCT).
+        planos = [...(d.plans || [])].sort(
+          (a: Plano, b: Plano) => Number(ehMensal(a)) - Number(ehMensal(b)),
+        );
         if (!planos.length) {
           $("carregando").textContent = "Nenhum plano disponível no momento.";
           return;
