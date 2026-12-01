@@ -64,7 +64,7 @@ const products = [
     href: "/ebook-pjecalc-suiteplus/" as const,
   },
   {
-    slug: "suiteplus-promo-1010",
+    slug: "promocreditos",
     title: "Suíte Plus — Créditos",
     subtitle: "Recarga de créditos",
     description:
@@ -73,7 +73,7 @@ const products = [
     oldPrice: null as string | null,
     cover: null as string | null,
     icon: Coins,
-    href: "/suiteplus-promo-1010/" as const,
+    href: "/promocreditos/" as const,
   },
   {
     slug: "cct",

@@ -230,7 +230,7 @@ function Landing() {
             />
           </div>
           <p className="mt-6 text-sm text-white/50">
-            <Link to="/suiteplus-promo-1010/" className="underline hover:text-white">
+            <Link to="/promocreditos/" className="underline hover:text-white">
               Conhecer a campanha 10 do 10
             </Link>
           </p>

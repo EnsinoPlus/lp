@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 
-const DEFAULT_CREDITS_CHECKOUT_URL = "https://suiteplus.ensinoplus.com.br/promo1010";
+const DEFAULT_CREDITS_CHECKOUT_URL = "https://suiteplus.ensinoplus.com.br/promocreditos";
 const DEFAULT_BOOK_CHECKOUT_URL = "https://suiteplus.ensinoplus.com.br/livro";
 
 /** Lê env em runtime (Easypanel/runtime). Não usa import.meta.env / build do Vite. */

@@ -14,6 +14,7 @@ import { Route as SuiteplusPromo1010IndexRouteImport } from './routes/suiteplus-
 import { Route as SuiteplusPromo1010RessacaIndexRouteImport } from './routes/suiteplus-promo-1010-ressaca/index'
 import { Route as SuiteplusPromo1010OfertaIndexRouteImport } from './routes/suiteplus-promo-1010-oferta/index'
 import { Route as RelatorioPromo1010IndexRouteImport } from './routes/relatorio-promo-1010/index'
+import { Route as PromocreditosIndexRouteImport } from './routes/promocreditos/index'
 import { Route as PrimeiraRecargaIndexRouteImport } from './routes/primeira-recarga/index'
 import { Route as PontoMagicoIndexRouteImport } from './routes/ponto-magico/index'
 import { Route as MigradorPjecalcIndexRouteImport } from './routes/migrador-pjecalc/index'
@@ -66,6 +67,11 @@ const SuiteplusPromo1010OfertaIndexRoute =
 const RelatorioPromo1010IndexRoute = RelatorioPromo1010IndexRouteImport.update({
   id: '/relatorio-promo-1010/',
   path: '/relatorio-promo-1010/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PromocreditosIndexRoute = PromocreditosIndexRouteImport.update({
+  id: '/promocreditos/',
+  path: '/promocreditos/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrimeiraRecargaIndexRoute = PrimeiraRecargaIndexRouteImport.update({
@@ -235,6 +241,7 @@ export interface FileRoutesByFullPath {
   '/migrador-pjecalc/': typeof MigradorPjecalcIndexRoute
   '/ponto-magico/': typeof PontoMagicoIndexRoute
   '/primeira-recarga/': typeof PrimeiraRecargaIndexRoute
+  '/promocreditos/': typeof PromocreditosIndexRoute
   '/relatorio-promo-1010/': typeof RelatorioPromo1010IndexRoute
   '/suiteplus-promo-1010-oferta/': typeof SuiteplusPromo1010OfertaIndexRoute
   '/suiteplus-promo-1010-ressaca/': typeof SuiteplusPromo1010RessacaIndexRoute
@@ -268,6 +275,7 @@ export interface FileRoutesByTo {
   '/migrador-pjecalc': typeof MigradorPjecalcIndexRoute
   '/ponto-magico': typeof PontoMagicoIndexRoute
   '/primeira-recarga': typeof PrimeiraRecargaIndexRoute
+  '/promocreditos': typeof PromocreditosIndexRoute
   '/relatorio-promo-1010': typeof RelatorioPromo1010IndexRoute
   '/suiteplus-promo-1010-oferta': typeof SuiteplusPromo1010OfertaIndexRoute
   '/suiteplus-promo-1010-ressaca': typeof SuiteplusPromo1010RessacaIndexRoute
@@ -302,6 +310,7 @@ export interface FileRoutesById {
   '/migrador-pjecalc/': typeof MigradorPjecalcIndexRoute
   '/ponto-magico/': typeof PontoMagicoIndexRoute
   '/primeira-recarga/': typeof PrimeiraRecargaIndexRoute
+  '/promocreditos/': typeof PromocreditosIndexRoute
   '/relatorio-promo-1010/': typeof RelatorioPromo1010IndexRoute
   '/suiteplus-promo-1010-oferta/': typeof SuiteplusPromo1010OfertaIndexRoute
   '/suiteplus-promo-1010-ressaca/': typeof SuiteplusPromo1010RessacaIndexRoute
@@ -337,6 +346,7 @@ export interface FileRouteTypes {
     | '/migrador-pjecalc/'
     | '/ponto-magico/'
     | '/primeira-recarga/'
+    | '/promocreditos/'
     | '/relatorio-promo-1010/'
     | '/suiteplus-promo-1010-oferta/'
     | '/suiteplus-promo-1010-ressaca/'
@@ -370,6 +380,7 @@ export interface FileRouteTypes {
     | '/migrador-pjecalc'
     | '/ponto-magico'
     | '/primeira-recarga'
+    | '/promocreditos'
     | '/relatorio-promo-1010'
     | '/suiteplus-promo-1010-oferta'
     | '/suiteplus-promo-1010-ressaca'
@@ -403,6 +414,7 @@ export interface FileRouteTypes {
     | '/migrador-pjecalc/'
     | '/ponto-magico/'
     | '/primeira-recarga/'
+    | '/promocreditos/'
     | '/relatorio-promo-1010/'
     | '/suiteplus-promo-1010-oferta/'
     | '/suiteplus-promo-1010-ressaca/'
@@ -437,6 +449,7 @@ export interface RootRouteChildren {
   MigradorPjecalcIndexRoute: typeof MigradorPjecalcIndexRoute
   PontoMagicoIndexRoute: typeof PontoMagicoIndexRoute
   PrimeiraRecargaIndexRoute: typeof PrimeiraRecargaIndexRoute
+  PromocreditosIndexRoute: typeof PromocreditosIndexRoute
   RelatorioPromo1010IndexRoute: typeof RelatorioPromo1010IndexRoute
   SuiteplusPromo1010OfertaIndexRoute: typeof SuiteplusPromo1010OfertaIndexRoute
   SuiteplusPromo1010RessacaIndexRoute: typeof SuiteplusPromo1010RessacaIndexRoute
@@ -482,6 +495,13 @@ declare module '@tanstack/react-router' {
       path: '/relatorio-promo-1010'
       fullPath: '/relatorio-promo-1010/'
       preLoaderRoute: typeof RelatorioPromo1010IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/promocreditos/': {
+      id: '/promocreditos/'
+      path: '/promocreditos'
+      fullPath: '/promocreditos/'
+      preLoaderRoute: typeof PromocreditosIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/primeira-recarga/': {
@@ -696,6 +716,7 @@ const rootRouteChildren: RootRouteChildren = {
   MigradorPjecalcIndexRoute: MigradorPjecalcIndexRoute,
   PontoMagicoIndexRoute: PontoMagicoIndexRoute,
   PrimeiraRecargaIndexRoute: PrimeiraRecargaIndexRoute,
+  PromocreditosIndexRoute: PromocreditosIndexRoute,
   RelatorioPromo1010IndexRoute: RelatorioPromo1010IndexRoute,
   SuiteplusPromo1010OfertaIndexRoute: SuiteplusPromo1010OfertaIndexRoute,
   SuiteplusPromo1010RessacaIndexRoute: SuiteplusPromo1010RessacaIndexRoute,
