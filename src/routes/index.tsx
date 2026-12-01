@@ -68,8 +68,8 @@ const products = [
     title: "Suíte Plus — Créditos",
     subtitle: "Recarga de créditos",
     description:
-      "500 créditos por R$ 97 ou 400 créditos + e-book Cálculos Trabalhistas Aplicados ao PJe-Calc por R$ 200.",
-    price: "R$ 97",
+      "Pacotes de 100, 350 e 850 créditos. Acrescente o E-book PJe-Calc por R$ 29,90.",
+    price: "R$ 29,90",
     oldPrice: null as string | null,
     cover: null as string | null,
     icon: Coins,
