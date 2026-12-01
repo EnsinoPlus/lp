@@ -65,11 +65,11 @@ const products = [
   },
   {
     slug: "suiteplus-promo-1010",
-    title: "SuitePlus — Créditos PlusCoin",
-    subtitle: "PlusCoin · Recarga",
+    title: "Suíte Plus — Créditos",
+    subtitle: "Recarga de créditos",
     description:
-      "400 créditos para usar em todas as ferramentas da Suite + e-book Cálculos Trabalhistas Aplicados ao PJe-Calc.",
-    price: "R$ 200",
+      "500 créditos por R$ 97 ou 400 créditos + e-book Cálculos Trabalhistas Aplicados ao PJe-Calc por R$ 200.",
+    price: "R$ 97",
     oldPrice: null as string | null,
     cover: null as string | null,
     icon: Coins,
