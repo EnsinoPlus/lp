@@ -7,6 +7,7 @@
  */
 
 import { cmcAtribuicao } from "@/lib/cmc-attribution";
+import { getStoredSignupOrigin } from "@/lib/signup-origin";
 
 const LEADS_URL = "https://rartcafydsaocdzshqcx.supabase.co";
 const LEADS_ANON_KEY =
@@ -46,6 +47,16 @@ function readUrlParams(): Record<string, string> {
     });
   } catch {
     // ignore
+  }
+  // Parceiro/afiliado (?origem=): se a pessoa voltou ao checkout sem o código na URL,
+  // usa o que o link do parceiro deixou salvo no navegador (localStorage/cookie, 30 dias).
+  if (!out.origem && !out.src) {
+    try {
+      const salvo = getStoredSignupOrigin();
+      if (salvo) out.origem = salvo;
+    } catch {
+      // sem storage: fica só com a URL
+    }
   }
   return out;
 }
