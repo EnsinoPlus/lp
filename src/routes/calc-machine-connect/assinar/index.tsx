@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { recordCmcCheckout, saveCmcPartial } from "@/lib/cmc-checkout-db";
+import { getStoredSignupOrigin, normalizeOriginCode } from "@/lib/signup-origin";
 import { trackCmcEvent } from "@/lib/cmc-events";
 
 // Página de assinatura do Calc Machine Connect (checkout): cópia da página assinaturas.ensinoplus.com.br/assinar.
@@ -241,6 +242,17 @@ function Assinar() {
             productId: plano.id,
             method: forma,
             ...(parcelado() ? { parcelas: maxParcelas() } : {}),
+            // Parceiro/afiliado que trouxe o cliente (?origem= na URL ou o que o link do parceiro deixou salvo).
+            // A API de Assinaturas grava na cobranca e usa no relatorio de comissoes do Connect.
+            ...(() => {
+              let origem = "";
+              try {
+                origem = normalizeOriginCode(new URLSearchParams(window.location.search).get("origem")) || getStoredSignupOrigin();
+              } catch {
+                // sem storage: segue sem origem
+              }
+              return origem ? { origem } : {};
+            })(),
             website: raiz.querySelector<HTMLInputElement>("[name=website]")?.value ?? "",
           }),
         });
