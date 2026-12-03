@@ -45,9 +45,13 @@ const subtituloPlano = (p: Plano) =>
     ? "CALC MACHINE CONNECT e CCT - CLUBE DO CÁLCULO TRABALHISTA"
     : p.description || p.name;
 
-const brl = (v: number) => Number(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+const brl = (v: number) =>
+  Number(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 const esc = (s: unknown) =>
-  String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] as string);
+  String(s ?? "").replace(
+    /[&<>"']/g,
+    (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] as string,
+  );
 
 function Assinar() {
   useEffect(() => {
@@ -107,7 +111,8 @@ function Assinar() {
           max > 1 && p.prices.card
             ? `${brl(p.prices.card / max)} em ${max}x<small>Qualquer cartão</small>`
             : brl(Math.min(...Object.values(p.prices)));
-        const aVista = pix && p.prices[pix] ? `<small>À vista no Pix: ${brl(p.prices[pix])}</small>` : "";
+        const aVista =
+          pix && p.prices[pix] ? `<small>À vista no Pix: ${brl(p.prices[pix])}</small>` : "";
         const l = document.createElement("label");
         l.className = "opcao";
         l.innerHTML = `<input type="radio" name="plano" value="${esc(p.id)}"><div>${esc(p.label)}<small>${esc(subtituloPlano(p))}</small></div><span class="v">${principal}${aVista}</span>`;
@@ -148,7 +153,8 @@ function Assinar() {
         $("form").hidden = false;
       } catch {
         if (cancelado) return;
-        $("carregando").textContent = "Não foi possível carregar os planos. Tente novamente em instantes.";
+        $("carregando").textContent =
+          "Não foi possível carregar os planos. Tente novamente em instantes.";
         fbq("track", "InitiateCheckout", { currency: "BRL" });
         trackCmcEvent("InitiateCheckout", { plano: "" });
       }
@@ -190,7 +196,9 @@ function Assinar() {
     const acompanhar = () => {
       timer = setInterval(async () => {
         try {
-          const d = await (await fetch(`${API}/charge/${chargeId}?userEmail=${encodeURIComponent(emailCobranca)}`)).json();
+          const d = await (
+            await fetch(`${API}/charge/${chargeId}?userEmail=${encodeURIComponent(emailCobranca)}`)
+          ).json();
           if (d.status === "paid") {
             if (timer) clearInterval(timer);
             $("pagamento").hidden = true;
@@ -200,16 +208,33 @@ function Assinar() {
             fbq(
               "track",
               "Purchase",
-              { value: valorCompra, currency: "BRL", content_name: plano?.label || "Calc Machine Connect" },
+              {
+                value: valorCompra,
+                currency: "BRL",
+                content_name: plano?.label || "Calc Machine Connect",
+              },
               { eventID: `purchase_${chargeId}` },
             );
-            fbq("trackCustom", "CompraCalcMachine", { plano: plano?.label || "", valor: valorCompra });
-            trackCmcEvent("Purchase", { plano: plano?.label || "", valor: String(valorCompra), forma: forma || "" });
+            fbq("trackCustom", "CompraCalcMachine", {
+              plano: plano?.label || "",
+              valor: valorCompra,
+            });
+            trackCmcEvent("Purchase", {
+              plano: plano?.label || "",
+              valor: String(valorCompra),
+              forma: forma || "",
+            });
             // Marca a compra como paga no nosso banco.
-            void recordCmcCheckout({ chargeId, email: emailCobranca, valor: valorCompra, status: "pago" });
+            void recordCmcCheckout({
+              chargeId,
+              email: emailCobranca,
+              valor: valorCompra,
+              status: "pago",
+            });
           } else if (d.status === "expired" || d.status === "canceled") {
             if (timer) clearInterval(timer);
-            $("status").textContent = "Este pagamento expirou. Recarregue a página para gerar outro.";
+            $("status").textContent =
+              "Este pagamento expirou. Recarregue a página para gerar outro.";
             void recordCmcCheckout({ chargeId, email: emailCobranca, status: "expirado" });
           }
         } catch {
@@ -224,6 +249,12 @@ function Assinar() {
       const botao = (e as SubmitEvent).submitter as HTMLButtonElement | null;
       if (botao?.dataset.forma) forma = botao.dataset.forma;
       if (!plano || !forma) return mostrarErro("Escolha o plano e a forma de pagamento.");
+      const iaPaga = $<HTMLInputElement>("iaPaga");
+      if (!iaPaga.checked) {
+        iaPaga.closest("label")?.classList.add("falta");
+        iaPaga.closest("label")?.scrollIntoView({ block: "center", behavior: "smooth" });
+        return mostrarErro("Marque que você entendeu que precisa ter uma IA paga para continuar.");
+      }
       const enviar = $<HTMLButtonElement>("enviar");
       const enviarPix = $<HTMLButtonElement>("enviarPix");
       enviar.disabled = true;
@@ -247,7 +278,9 @@ function Assinar() {
             ...(() => {
               let origem = "";
               try {
-                origem = normalizeOriginCode(new URLSearchParams(window.location.search).get("origem")) || getStoredSignupOrigin();
+                origem =
+                  normalizeOriginCode(new URLSearchParams(window.location.search).get("origem")) ||
+                  getStoredSignupOrigin();
               } catch {
                 // sem storage: segue sem origem
               }
@@ -261,8 +294,16 @@ function Assinar() {
         chargeId = d.chargeId;
         valorCompra = Number(d.valor) || (plano && forma ? Number(plano.prices[forma]) : 0);
         // Evento Meta: gerou a cobrança.
-        fbq("track", "AddPaymentInfo", { value: valorCompra, currency: "BRL", content_name: plano.label });
-        trackCmcEvent("AddPaymentInfo", { plano: plano.label, valor: String(valorCompra), forma: forma || "" });
+        fbq("track", "AddPaymentInfo", {
+          value: valorCompra,
+          currency: "BRL",
+          content_name: plano.label,
+        });
+        trackCmcEvent("AddPaymentInfo", {
+          plano: plano.label,
+          valor: String(valorCompra),
+          forma: forma || "",
+        });
         // Salva o lead no NOSSO banco (best-effort, não trava o checkout).
         void recordCmcCheckout({
           chargeId,
@@ -292,12 +333,15 @@ function Assinar() {
           $("cartao").hidden = false;
           ($("linkCartao") as HTMLAnchorElement).href = d.checkoutUrl;
           if (d.parcelas)
-            $("txtCartao").textContent = `Total de ${brl(d.valor)} em ${d.parcelas}x de ${brl(d.valorParcela)}. Abra a página segura de pagamento para informar o cartão. Pagamento único: não renova sozinho.`;
+            $("txtCartao").textContent =
+              `Total de ${brl(d.valor)} em ${d.parcelas}x de ${brl(d.valorParcela)}. Abra a página segura de pagamento para informar o cartão. Pagamento único: não renova sozinho.`;
         }
         acompanhar();
       } catch (err) {
         capturaAtiva = true;
-        trackCmcEvent("CheckoutErro", { erro: err instanceof Error ? err.message.slice(0, 120) : "desconhecido" });
+        trackCmcEvent("CheckoutErro", {
+          erro: err instanceof Error ? err.message.slice(0, 120) : "desconhecido",
+        });
         mostrarErro(err instanceof Error ? err.message : "Não foi possível gerar o pagamento.");
       } finally {
         enviar.disabled = false;
@@ -366,6 +410,9 @@ const CSS = String.raw`.asn { --ink:#0F1F1A; --paper:#F3EFE6; --signal:#E8552B; 
 .asn img.qr { display:block; margin:12px auto; width:200px; height:200px; background:#fff; padding:8px; border-radius:10px; }
 .asn .nota { color:var(--muted); font-size:.88rem; margin-top:16px; }
 .asn [hidden] { display:none !important; }
+.asn .ia-paga { display:flex; gap:10px; align-items:flex-start; margin:16px 0 4px; padding:12px 14px; background:#fff0ec; border:2px solid #d62d20; border-radius:10px; color:#b3140a; font-weight:500; line-height:1.4; cursor:pointer; }
+.asn .ia-paga input { width:22px; height:22px; flex:0 0 22px; margin:0; accent-color:#d62d20; }
+.asn .ia-paga.falta { box-shadow:0 0 0 4px rgba(214,45,32,.35); }
 `;
 
 const HTML = String.raw`<div class="faixa-promo" role="note">🎁 Lançamento: 10× R$ 97,00 + 2 MESES GRÁTIS · por tempo limitado</div>
@@ -388,6 +435,7 @@ const HTML = String.raw`<div class="faixa-promo" role="note">🎁 Lançamento: 1
     <input id="telefone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(85) 99999-9999">
     <label for="cpf">CPF ou CNPJ</label>
     <input id="cpf" type="text" required inputmode="numeric" autocomplete="off">
+    <label class="ia-paga" for="iaPaga"><input id="iaPaga" type="checkbox"> <span><strong>Entendi que preciso ter uma IA PAGA</strong> (Claude Pro, ChatGPT Plus ou Gemini). A IA <u>não está inclusa</u> no Connect e é contratada à parte, direto com a empresa da IA.</span></label>
     <button id="enviar" type="submit">Continuar</button>
     <button id="enviarPix" class="sec" type="submit" hidden>Continuar no Pix</button>
     <p id="notaPix" class="nota" hidden>No Pix, a assinatura renova sozinha pelo Pix Automático.</p>

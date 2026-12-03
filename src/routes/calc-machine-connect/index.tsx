@@ -46,9 +46,13 @@ type RespostaPlanos = {
   teste_gratis?: { disponivel: boolean; dias: number; como?: string; link?: string };
 };
 
-const brl = (v: number) => Number(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+const brl = (v: number) =>
+  Number(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 const esc = (s: unknown) =>
-  String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] as string);
+  String(s ?? "").replace(
+    /[&<>"']/g,
+    (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] as string,
+  );
 
 function CalcMachineConnect() {
   useEffect(() => {
@@ -62,7 +66,8 @@ function CalcMachineConnect() {
       const atual = new URLSearchParams(window.location.search);
       const utm = new URLSearchParams();
       atual.forEach((v, k) => {
-        if (/^utm_/i.test(k) || k === "fbclid" || k === "gclid" || k === "placement" || k === "ad") utm.set(k, v);
+        if (/^utm_/i.test(k) || k === "fbclid" || k === "gclid" || k === "placement" || k === "ad")
+          utm.set(k, v);
       });
       const extra = utm.toString();
       if (!extra) return;
@@ -85,7 +90,9 @@ function CalcMachineConnect() {
     const ancoraLocal = (a: HTMLAnchorElement): string => {
       try {
         const u = new URL(a.href, window.location.href);
-        return u.origin === window.location.origin && u.pathname === window.location.pathname && u.hash
+        return u.origin === window.location.origin &&
+          u.pathname === window.location.pathname &&
+          u.hash
           ? u.hash.slice(1)
           : "";
       } catch {
@@ -94,7 +101,9 @@ function CalcMachineConnect() {
     };
     const classificar = (el: HTMLElement): [string, Record<string, string>] | null => {
       const local =
-        el.closest("section")?.id || el.closest("header, nav, footer")?.tagName.toLowerCase() || "pagina";
+        el.closest("section")?.id ||
+        el.closest("header, nav, footer")?.tagName.toLowerCase() ||
+        "pagina";
       if (el.tagName === "SUMMARY") {
         const det = el.parentElement as HTMLDetailsElement | null;
         return ["CMC_FAQ_Pergunta", { pergunta: texto(el), acao: det?.open ? "fechar" : "abrir" }];
@@ -110,7 +119,8 @@ function CalcMachineConnect() {
       const href = el.getAttribute("href") || "";
       const label = texto(el);
       const secao = ancoraLocal(el as HTMLAnchorElement);
-      if (el.id === "btn-teste" || /app=assinaturas/i.test(href)) return ["CMC_TesteGratis", { local }];
+      if (el.id === "btn-teste" || /app=assinaturas/i.test(href))
+        return ["CMC_TesteGratis", { local }];
       if (/\/calc-machine-connect\/assinar/i.test(href)) {
         const plano = new URLSearchParams(href.split("?")[1] || "").get("plano") || "";
         return ["CMC_Assinar", { local, ...(plano ? { plano } : {}) }];
@@ -181,11 +191,15 @@ function CalcMachineConnect() {
     });
     abas[0]?.style.setProperty("color", "#fff");
 
-    const copiar = Array.from(raiz.querySelectorAll<HTMLButtonElement>("#conectores .conector .copiar"));
+    const copiar = Array.from(
+      raiz.querySelectorAll<HTMLButtonElement>("#conectores .conector .copiar"),
+    );
     const ligarCopiar = (b: HTMLButtonElement) => async () => {
       const original = b.textContent;
       try {
-        await navigator.clipboard.writeText(b.parentElement?.querySelector("code")?.textContent ?? "");
+        await navigator.clipboard.writeText(
+          b.parentElement?.querySelector("code")?.textContent ?? "",
+        );
         b.textContent = "Copiado";
       } catch {
         b.textContent = "Selecione e copie";
@@ -224,7 +238,10 @@ function CalcMachineConnect() {
               const preco = parcelado
                 ? `<div class="preco">${brl(p.prices.card / max)}<small> em ${max}x</small></div><p style="margin:0 0 6px;font-weight:600">Qualquer cartão</p>`
                 : `<div class="preco">${brl(Math.min(...Object.values(p.prices)))}</div>`;
-              const aVista = parcelado && pix ? `<p style="margin:0 0 6px;font-weight:600">À vista no Pix: ${brl(pix)}</p>` : "";
+              const aVista =
+                parcelado && pix
+                  ? `<p style="margin:0 0 6px;font-weight:600">À vista no Pix: ${brl(pix)}</p>`
+                  : "";
               return `<div class="plano" style="color:var(--ink)"><h3>${esc(p.label)}</h3>${preco}${aVista}<p style="margin:6px 0 0;color:var(--signal);font-weight:800">🎁 + 2 meses grátis no lançamento</p><p>${p.description ? esc(p.description) + " " : ""}${renova}</p><a class="btn" href="/calc-machine-connect/assinar?plano=${encodeURIComponent(String(p.id))}">Assinar ${esc(p.label.toLowerCase())}</a></div>`;
             })
             .join("");
@@ -405,7 +422,7 @@ const HTML = String.raw`
     <div class="grade">
       <div class="cartao"><div class="num">1</div><h3>Crie sua conta</h3><p>A conta da Suite é grátis e é com ela que você entra no conector. <strong>Use o mesmo e-mail</strong> da assinatura.</p><p style="margin-top:14px"><a class="btn" href="https://suiteplus.ensinoplus.com.br/register" style="padding:10px 18px;font-size:.95rem">Criar conta grátis</a></p></div>
       <div class="cartao"><div class="num">2</div><h3>Assine</h3><p>Assine direto com Pix ou cartão. Dá para assinar só informando o e-mail.</p><p style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="#planos" style="padding:10px 18px;font-size:.95rem">Ver planos</a></p></div>
-      <div class="cartao"><div class="num">3</div><h3>Conecte a sua IA</h3><p>Cole o endereço do servidor no Claude, ChatGPT ou Gemini e entre com a sua conta da Suite. Os vídeos abaixo mostram cada passo.</p><p style="margin-top:14px"><a class="btn" href="#conectar" style="padding:10px 18px;font-size:.95rem">Ver vídeos</a></p><p style="margin-top:10px"><a href="https://suite.ensinoplus.com.br/calc-machine-connect/manual" target="_blank" rel="noopener">Manual com imagens (Claude)</a> · <a href="https://suite.ensinoplus.com.br/calc-machine-connect/manual-chatgpt" target="_blank" rel="noopener">Manual com imagens (ChatGPT)</a> · <a href="https://suite.ensinoplus.com.br/calc-machine-connect/faq" target="_blank" rel="noopener">Perguntas frequentes</a></p></div>
+      <div class="cartao"><div class="num">3</div><h3>Conecte a sua IA</h3><div style="margin:4px 0 12px;background:#fff0ec;border:2px solid #d62d20;border-radius:10px;padding:12px 14px;color:#b3140a;font-weight:800;font-size:1.05rem;line-height:1.35">⚠ "É PRECISO TER UMA IA PAGA"<span style="display:block;font-weight:600;font-size:.9rem;margin-top:4px">Claude Pro, ChatGPT Plus ou Gemini (Google AI Pro). A IA <u>não está inclusa</u> na assinatura do Connect: ela é contratada à parte, direto com a empresa da IA.</span></div><p>Cole o endereço do servidor no Claude, ChatGPT ou Gemini e entre com a sua conta da Suite. Os vídeos abaixo mostram cada passo.</p><p style="margin-top:14px"><a class="btn" href="#conectar" style="padding:10px 18px;font-size:.95rem">Ver vídeos</a></p><p style="margin-top:10px"><a href="https://suite.ensinoplus.com.br/calc-machine-connect/manual" target="_blank" rel="noopener">Manual com imagens (Claude)</a> · <a href="https://suite.ensinoplus.com.br/calc-machine-connect/manual-chatgpt" target="_blank" rel="noopener">Manual com imagens (ChatGPT)</a> · <a href="https://suite.ensinoplus.com.br/calc-machine-connect/faq" target="_blank" rel="noopener">Perguntas frequentes</a></p></div>
     </div>
   </div>
 </section>
@@ -424,7 +441,7 @@ const HTML = String.raw`
       <div class="cartao"><div class="num">6</div><h3>Atualização depois</h3><p>Mais tarde, peça a atualização do cálculo informando pagamentos e depósitos. O arquivo anterior continua guardado.</p></div>
     </div>
     <div class="grade" style="margin-top:26px">
-      <div class="cartao"><h3>O que você precisa</h3><p>Uma assinatura, uma conta na Suite com o mesmo e-mail e uma IA conectada (Claude, ChatGPT ou Gemini). Para ver o cálculo no PJe-Calc, o programa instalado no seu computador.</p></div>
+      <div class="cartao"><h3>O que você precisa</h3><p>Uma assinatura, uma conta na Suite com o mesmo e-mail e <strong style="color:#b3140a">uma IA paga (Claude Pro, ChatGPT Plus ou Gemini), contratada à parte</strong>. Para ver o cálculo no PJe-Calc, o programa instalado no seu computador.</p></div>
       <div class="cartao"><h3>O que você recebe</h3><p>O arquivo .pjc do cálculo, o PDF ou HTML da liquidação (quando pedir), arquivos de importação de histórico salarial, cartão de ponto, FGTS e férias, e a conferência da planilha.</p></div>
       <div class="cartao"><h3>Acesso ilimitado</h3><p>Sem crédito por uso: gere quantos .pjc precisar, atualize cálculos, faça conferências e embargos — tudo incluso na assinatura.</p></div>
       <div class="cartao"><h3>O que continua com você</h3><p>A IA não decide no seu lugar: quando a sentença é ambígua ou falta documento, ela pergunta em vez de supor. A revisão final do cálculo é sua, como sempre.</p></div>

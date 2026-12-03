@@ -155,7 +155,10 @@ function Avaliacao() {
             </a>
           </div>
         ) : (
-          <form onSubmit={enviar} className="rounded-2xl bg-white border border-[#d9d3c4] p-6 space-y-5">
+          <form
+            onSubmit={enviar}
+            className="rounded-2xl bg-white border border-[#d9d3c4] p-6 space-y-5"
+          >
             <div>
               <label className="block font-semibold mb-2">Sua nota</label>
               <div className="flex gap-1" role="radiogroup" aria-label="Nota de 1 a 5 estrelas">
@@ -254,8 +257,8 @@ function Avaliacao() {
               {enviando ? "Enviando…" : "Enviar avaliação e ganhar +1 dia"}
             </button>
             <p className="text-xs text-[#5C6B64] text-center">
-              Use o mesmo e-mail da sua conta de teste para a gente liberar o dia certo. Os dados preenchidos
-              aqui são salvos para podermos falar com você.
+              Use o mesmo e-mail da sua conta de teste para a gente liberar o dia certo. Os dados
+              preenchidos aqui são salvos para podermos falar com você.
             </p>
           </form>
         )}

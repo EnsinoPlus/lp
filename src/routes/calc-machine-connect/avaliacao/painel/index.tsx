@@ -95,13 +95,21 @@ function Painel() {
   const pendentes = rows.filter((r) => r.status === "recebida").length;
 
   return (
-    <div style={{ minHeight: "100vh", background: "#F3EFE6", color: "#0F1F1A", font: "16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif" }}>
+    <div
+      style={{
+        minHeight: "100vh",
+        background: "#F3EFE6",
+        color: "#0F1F1A",
+        font: "16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif",
+      }}
+    >
       <div style={{ maxWidth: 820, margin: "0 auto", padding: "32px 16px 64px" }}>
         <h1 style={{ fontSize: "1.6rem", fontWeight: 800, margin: "0 0 4px" }}>
           Avaliações — Calc Machine Connect
         </h1>
         <p style={{ color: "#5C6B64", margin: "0 0 24px" }}>
-          Painel interno. Marque <strong>&quot;Liberei +1 dia&quot;</strong> depois de conceder o dia na plataforma.
+          Painel interno. Marque <strong>&quot;Liberei +1 dia&quot;</strong> depois de conceder o
+          dia na plataforma.
         </p>
 
         {!logado ? (
@@ -110,7 +118,13 @@ function Painel() {
               e.preventDefault();
               if (email.trim() && senha) void carregar(email.trim(), senha);
             }}
-            style={{ background: "#fff", border: "1px solid #d9d3c4", borderRadius: 14, padding: 20, maxWidth: 420 }}
+            style={{
+              background: "#fff",
+              border: "1px solid #d9d3c4",
+              borderRadius: 14,
+              padding: 20,
+              maxWidth: 420,
+            }}
           >
             <label htmlFor="em" style={{ display: "block", fontWeight: 600, marginBottom: 8 }}>
               E-mail
@@ -121,7 +135,15 @@ function Painel() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               autoComplete="username"
-              style={{ width: "100%", padding: 12, border: "1px solid #d9d3c4", borderRadius: 10, background: "#F3EFE6", color: "#0F1F1A", font: "inherit" }}
+              style={{
+                width: "100%",
+                padding: 12,
+                border: "1px solid #d9d3c4",
+                borderRadius: 10,
+                background: "#F3EFE6",
+                color: "#0F1F1A",
+                font: "inherit",
+              }}
             />
             <label htmlFor="se" style={{ display: "block", fontWeight: 600, margin: "14px 0 8px" }}>
               Senha
@@ -132,36 +154,93 @@ function Painel() {
               value={senha}
               onChange={(e) => setSenha(e.target.value)}
               autoComplete="current-password"
-              style={{ width: "100%", padding: 12, border: "1px solid #d9d3c4", borderRadius: 10, background: "#F3EFE6", color: "#0F1F1A", font: "inherit" }}
+              style={{
+                width: "100%",
+                padding: 12,
+                border: "1px solid #d9d3c4",
+                borderRadius: 10,
+                background: "#F3EFE6",
+                color: "#0F1F1A",
+                font: "inherit",
+              }}
             />
             {erro && <p style={{ color: "#c0361a", marginTop: 10 }}>{erro}</p>}
             <button
               type="submit"
               disabled={carregando}
-              style={{ width: "100%", marginTop: 16, padding: 14, border: 0, borderRadius: 10, background: "#E8552B", color: "#fff", fontWeight: 700, cursor: "pointer", opacity: carregando ? 0.6 : 1 }}
+              style={{
+                width: "100%",
+                marginTop: 16,
+                padding: 14,
+                border: 0,
+                borderRadius: 10,
+                background: "#E8552B",
+                color: "#fff",
+                fontWeight: 700,
+                cursor: "pointer",
+                opacity: carregando ? 0.6 : 1,
+              }}
             >
               {carregando ? "Entrando…" : "Entrar"}
             </button>
           </form>
         ) : (
           <>
-            <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap", marginBottom: 16 }}>
+            <div
+              style={{
+                display: "flex",
+                gap: 12,
+                alignItems: "center",
+                flexWrap: "wrap",
+                marginBottom: 16,
+              }}
+            >
               <span style={{ fontWeight: 700 }}>{rows.length} avaliações</span>
               {pendentes > 0 && (
-                <span style={{ background: "#E8552B", color: "#fff", borderRadius: 999, padding: "2px 10px", fontSize: ".85rem", fontWeight: 700 }}>
+                <span
+                  style={{
+                    background: "#E8552B",
+                    color: "#fff",
+                    borderRadius: 999,
+                    padding: "2px 10px",
+                    fontSize: ".85rem",
+                    fontWeight: 700,
+                  }}
+                >
                   {pendentes} pendente{pendentes > 1 ? "s" : ""}
                 </span>
               )}
-              <button onClick={() => void carregar(email, senha)} style={{ marginLeft: "auto", padding: "8px 14px", border: "1px solid #d9d3c4", borderRadius: 10, background: "#fff", cursor: "pointer" }}>
+              <button
+                onClick={() => void carregar(email, senha)}
+                style={{
+                  marginLeft: "auto",
+                  padding: "8px 14px",
+                  border: "1px solid #d9d3c4",
+                  borderRadius: 10,
+                  background: "#fff",
+                  cursor: "pointer",
+                }}
+              >
                 Atualizar
               </button>
-              <button onClick={sair} style={{ padding: "8px 14px", border: "1px solid #d9d3c4", borderRadius: 10, background: "#fff", cursor: "pointer" }}>
+              <button
+                onClick={sair}
+                style={{
+                  padding: "8px 14px",
+                  border: "1px solid #d9d3c4",
+                  borderRadius: 10,
+                  background: "#fff",
+                  cursor: "pointer",
+                }}
+              >
                 Sair
               </button>
             </div>
 
             {erro && <p style={{ color: "#c0361a" }}>{erro}</p>}
-            {!carregando && <CmcAvaliacoesLista rows={rows} onMarcar={(id, st) => void marcar(id, st)} />}
+            {!carregando && (
+              <CmcAvaliacoesLista rows={rows} onMarcar={(id, st) => void marcar(id, st)} />
+            )}
           </>
         )}
       </div>

@@ -12,6 +12,7 @@ export const ATTRIBUTION_PARAM_KEYS = [
   "utm_source",
   "utm_medium",
   "utm_campaign",
+  "utm_content",
   "utm_id",
   "utm_adgroup_id",
   "utm_creative_id",
@@ -39,7 +40,11 @@ function isBrowser(): boolean {
 }
 
 export function normalizeOriginCode(raw: string | null | undefined): string {
-  return (raw ?? "").toString().trim().replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 50);
+  return (raw ?? "")
+    .toString()
+    .trim()
+    .replace(/[^a-zA-Z0-9_-]/g, "")
+    .slice(0, 50);
 }
 
 function isAdsPlaceholder(value: string): boolean {
@@ -189,7 +194,10 @@ export function captureAttributionFromSearch(
   }
 
   if (!merged.landing_page && isBrowser() && Object.keys(fromUrl).length > 0) {
-    merged.landing_page = `${window.location.pathname}${window.location.search}`.slice(0, MAX_VALUE_LEN);
+    merged.landing_page = `${window.location.pathname}${window.location.search}`.slice(
+      0,
+      MAX_VALUE_LEN,
+    );
   }
 
   if (Object.keys(merged).length) return persistAttribution(merged);
@@ -254,10 +262,96 @@ export function buildAttributionPayload(extra?: SignupAttribution): SignupAttrib
 
 function isSuitePlusHost(hostname: string): boolean {
   return (
-    hostname === "suiteplus.ensinoplus.com.br" ||
-    hostname.endsWith(".suiteplus.ensinoplus.com.br")
+    hostname === "suiteplus.ensinoplus.com.br" || hostname.endsWith(".suiteplus.ensinoplus.com.br")
   );
 }
+
+/** Sistemas da Ensino Plus que recebem a atribuição na URL (Suite, CCT, Assinaturas etc.). */
+function isEnsinoPlusHost(hostname: string): boolean {
+  return hostname === "ensinoplus.com.br" || hostname.endsWith(".ensinoplus.com.br");
+}
+
+const isHotmartHost = (h: string) => h === "pay.hotmart.com" || h.endsWith(".hotmart.com");
+const isAsaasHost = (h: string) => h === "asaas.com" || h.endsWith(".asaas.com");
+
+/** Destinos onde a compra acontece: o clique vira o evento "CliqueCompra" no dashboard. */
+function destinoDeCompra(url: URL): string | null {
+  const h = url.hostname;
+  const p = url.pathname.toLowerCase();
+  if (isHotmartHost(h)) return "hotmart";
+  if (isAsaasHost(h)) return "asaas";
+  if (h.startsWith("assinaturas.")) return "assinaturas";
+  if (
+    isSuitePlusHost(h) &&
+    /register|recarregar|promocreditos|livro|creditos|primeira-recarga|checkout|assinar/.test(p)
+  )
+    return "suiteplus";
+  return null;
+}
+
+/** Atribuição para anexar: first-touch salvo; sem ele, a origem da última visita com UTMs. */
+function atribuicaoParaLink(): SignupAttribution {
+  const salvo = getStoredAttribution();
+  if (Object.keys(salvo).length) return salvo;
+  try {
+    const raw = JSON.parse(localStorage.getItem("cmc_atribuicao") || "null") as {
+      dados?: Record<string, string>;
+    } | null;
+    return sanitizeAttributionObject(raw?.dados || {});
+  } catch {
+    return {};
+  }
+}
+
+/** Anexa a atribuição a uma URL de destino, no formato que cada plataforma entende. */
+export function anexarAtribuicao(url: URL, data: SignupAttribution): void {
+  for (const key of ATTRIBUTION_PARAM_KEYS) {
+    const value = data[key];
+    if (!value) continue;
+    if (key === "origem" && url.searchParams.get("src")) continue;
+    if (!url.searchParams.get(key)) url.searchParams.set(key, value);
+  }
+  if (isHotmartHost(url.hostname)) {
+    // Hotmart agrupa as vendas por "src" e "sck" no relatório de origem.
+    const src = data.utm_source || data.origem;
+    if (src && !url.searchParams.get("src")) url.searchParams.set("src", src.slice(0, 100));
+    const sck = [data.utm_source, data.utm_medium, data.utm_campaign, data.utm_content]
+      .map((v) => v || "")
+      .join("|")
+      .replace(/\|+$/, "");
+    if (sck && !url.searchParams.get("sck")) url.searchParams.set("sck", sck.slice(0, 200));
+  }
+}
+
+function registrarCliqueCompra(destino: string, url: URL, data: SignupAttribution): void {
+  try {
+    const raw = localStorage.getItem("cmc_vid") || "";
+    void fetch("https://rartcafydsaocdzshqcx.supabase.co/rest/v1/rpc/cmc_track_event", {
+      method: "POST",
+      keepalive: true,
+      headers: {
+        apikey: LEADS_ANON_KEY,
+        Authorization: `Bearer ${LEADS_ANON_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        p_event: "CliqueCompra",
+        p_page: window.location.pathname,
+        p_params: { destino, url: `${url.hostname}${url.pathname}`.slice(0, 200) },
+        p_visitor_id: /^[a-z0-9-]{8,64}$/i.test(raw) ? raw : null,
+        p_utm_source: data.utm_source ?? null,
+        p_utm_medium: data.utm_medium ?? null,
+        p_utm_campaign: data.utm_campaign ?? null,
+        p_referrer: document.referrer || null,
+      }),
+    }).catch(() => {});
+  } catch {
+    // best-effort
+  }
+}
+
+const LEADS_ANON_KEY =
+  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJhcnRjYWZ5ZHNhb2NkenNocWN4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg5NTM5ODgsImV4cCI6MjEwNDUyOTk4OH0.kM0xlo6YjKWY1i7jqrYwwG1RkkVHMFte12K9_AHuT-I";
 
 export function installSignupAttributionLinker(): () => void {
   if (!isBrowser()) return () => undefined;
@@ -265,31 +359,27 @@ export function installSignupAttributionLinker(): () => void {
   captureAttributionFromSearch();
 
   const onClick = (event: MouseEvent) => {
-    if (event.defaultPrevented) return;
-    if (event.button !== 0) return;
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (event.button !== 0 && event.button !== 1) return;
 
     const target = event.target as Element | null;
     const anchor = target?.closest?.("a") as HTMLAnchorElement | null;
     if (!anchor || !anchor.href) return;
     if (anchor.hasAttribute("download")) return;
-    if (anchor.hasAttribute("data-url-params-only")) return;
-
-    const data = getStoredAttribution();
-    if (!Object.keys(data).length) return;
 
     try {
       const url = new URL(anchor.href);
       const sameOrigin = url.origin === window.location.origin;
-      const toSuitePlus = isSuitePlusHost(url.hostname);
-      if (!sameOrigin && !toSuitePlus) return;
+      const data = atribuicaoParaLink();
 
-      for (const key of ATTRIBUTION_PARAM_KEYS) {
-        const value = data[key];
-        if (!value) continue;
-        if (key === "origem" && url.searchParams.get("src")) continue;
-        if (!url.searchParams.get(key)) url.searchParams.set(key, value);
-      }
+      const destino = destinoDeCompra(url);
+      if (destino) registrarCliqueCompra(destino, url, data);
+
+      if (event.defaultPrevented) return;
+      if (anchor.hasAttribute("data-url-params-only")) return;
+      if (!Object.keys(data).length) return;
+      if (!sameOrigin && !isEnsinoPlusHost(url.hostname) && !isHotmartHost(url.hostname)) return;
+
+      anexarAtribuicao(url, data);
       anchor.href = url.toString();
     } catch {
       // ignore
@@ -297,7 +387,11 @@ export function installSignupAttributionLinker(): () => void {
   };
 
   document.addEventListener("click", onClick, true);
-  return () => document.removeEventListener("click", onClick, true);
+  document.addEventListener("auxclick", onClick, true);
+  return () => {
+    document.removeEventListener("click", onClick, true);
+    document.removeEventListener("auxclick", onClick, true);
+  };
 }
 
 /** Alias legado */
