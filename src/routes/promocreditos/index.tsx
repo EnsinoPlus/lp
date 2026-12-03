@@ -217,7 +217,6 @@ function CheckoutButton({
   return (
     <a
       href={href}
-      data-url-params-only
       className={`group w-full inline-flex items-center justify-center gap-2 rounded-xl font-bold tracking-wide transition-all h-14 px-6 text-base ${estilo}`}
     >
       {label}
