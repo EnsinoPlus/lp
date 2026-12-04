@@ -51,7 +51,7 @@ const fmtData = (s: string) => {
 function zapDe(telefone: string | null, nome: string | null, pacote: string | null) {
   const d = (telefone || "").replace(/\D/g, "");
   if (d.length < 10) return null;
-  const msg = `Olá${nome ? `, ${nome.split(" ")[0]}` : ""}! Vi que você se interessou pela Black Week da Ensino Plus (${pacote || "Connect + CCT"}). Posso te ajudar a concluir? A condição vale até segunda, 30/11.`;
+  const msg = `Olá${nome ? `, ${nome.split(" ")[0]}` : ""}! Vi que você se interessou pelo plano ${(pacote || "Connect + CCT").replace(/^(Oferta|Black Week): /, "")} da Ensino Plus. Posso te ajudar a concluir?`;
   return `https://wa.me/${d.length <= 11 ? `55${d}` : d}?text=${encodeURIComponent(msg)}`;
 }
 
@@ -73,12 +73,20 @@ export function BlackWeekPainel({
   creditos: CreditoLead[];
 }) {
   const leads = creditos.filter((l) => l.promo === "black-week" && !l.email?.endsWith(".invalid"));
-  const pagina = (dados?.paginas || []).filter((p) => p.page.startsWith("/black-week"));
+  const pagina = (dados?.paginas || []).filter(
+    (p) => p.page.startsWith("/black-week") || p.page.startsWith("/oferta"),
+  );
   const visitantes = pagina.reduce((t, p) => t + Number(p.visitantes || 0), 0);
   const pageviews = pagina.reduce((t, p) => t + Number(p.pageviews || 0), 0);
   const ev = (nome: string) => (dados?.eventos || []).find((e) => e.event === nome);
-  const cliquesPagar = ev("BlackWeekCheckout");
-  const cliquesZap = ev("BW_Whatsapp");
+  const somar = (a: string, b: string) => {
+    const x = ev(a);
+    const y = ev(b);
+    if (!x && !y) return undefined;
+    return { total: Number(x?.total || 0) + Number(y?.total || 0) };
+  };
+  const cliquesPagar = somar("BlackWeekCheckout", "OfertaCheckout");
+  const cliquesZap = somar("BW_Whatsapp", "Oferta_Whatsapp");
 
   const enviaram = leads.filter((l) => l.etapa === "enviou" || l.status !== "aguardando");
   const pagos = leads.filter((l) => l.status === "pago" || l.status === "liberado");
@@ -143,7 +151,9 @@ export function BlackWeekPainel({
       </div>
 
       <div style={card}>
-        <h2 style={{ fontSize: "1rem", margin: "0 0 12px" }}>Funil da Black Week</h2>
+        <h2 style={{ fontSize: "1rem", margin: "0 0 12px" }}>
+          Funil das ofertas (/oferta e Black Week)
+        </h2>
         <div style={{ display: "grid", gap: 10 }}>
           {funil.map((f, i) => (
             <div key={f.nome}>
@@ -176,7 +186,7 @@ export function BlackWeekPainel({
         </div>
         <p style={{ color: C.muted, fontSize: ".78rem", margin: "10px 0 0" }}>
           O pagamento é feito no Asaas e não volta sozinho para cá: marque &quot;Pagou&quot; e
-          &quot;Liberado&quot; na aba Créditos (filtro Black Week).
+          &quot;Liberado&quot; na aba Créditos (filtro Ofertas).
         </p>
       </div>
 

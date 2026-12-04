@@ -467,6 +467,7 @@ function LeadsMetricas({ rows }: { rows: LeadCentral[] }) {
 /** Produto de cada cadastro: junta as páginas do mesmo produto. */
 export function produtoDe(r: LeadCentral): string {
   if (r.oferta?.startsWith("Black Week")) return "Black Week";
+  if (r.oferta?.startsWith("Oferta:")) return "Oferta Ensino Plus";
   if (r.pagina.startsWith("Calc Machine")) return "Calc Machine";
   if (r.pagina === "Primeira Recarga" || r.pagina === "11.11 Mais Créditos")
     return `Créditos: ${r.pagina}`;
@@ -479,7 +480,8 @@ function planoDe(r: LeadCentral): string | null {
   if (
     r.pagina === "Calc Machine: checkout" ||
     pr.startsWith("Créditos") ||
-    pr.startsWith("Black Week")
+    pr.startsWith("Black Week") ||
+    pr.startsWith("Oferta")
   )
     return r.oferta || null;
   return null;

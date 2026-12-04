@@ -1,0 +1,588 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useRef, useState } from "react";
+import {
+  AlertTriangle,
+  BadgeCheck,
+  CheckCircle2,
+  CreditCard,
+  QrCode,
+  RefreshCw,
+  ShieldCheck,
+} from "lucide-react";
+import { WhatsAppFloat } from "@/components/WhatsAppFloat";
+import { saveCreditoLead } from "@/lib/cmc-creditos";
+import { trackCmcEvent } from "@/lib/cmc-events";
+
+// Oferta geral Ensino Plus (tabela de valores vigente): Connect + CCT, Connect anual e CCT.
+// Pagamento nos links do Asaas abaixo. A liberação é manual: o lead cai no dashboard
+// (aba Ofertas e aba Créditos) e a equipe libera depois de conferir o pagamento.
+// Os leads usam a mesma chave de promo da Black Week ("black-week") no banco; o pacote
+// começa com "Oferta:" para separar das vendas da Black Week.
+// Afiliado: ?utm_source=afiliado&utm_medium=CODIGO&utm_campaign=oferta&origem=CODIGO
+
+const WHATSAPP = "5585996641461";
+const PROMO = "black-week" as const;
+
+type PlanoId = "combo-anual" | "combo-mensal" | "connect-anual" | "cct-anual" | "cct-mensal";
+type Plano = {
+  grupo: string;
+  nome: string;
+  desc: string;
+  selo?: string;
+  temConnect: boolean;
+  mensal: boolean;
+  pix: number; // valor à vista (ou mensal)
+  cartao: number; // total no cartão
+  parcelas: number; // 1 = sem parcelamento
+  links: { pix: string; card: string };
+};
+
+const PLANOS: Record<PlanoId, Plano> = {
+  "combo-anual": {
+    grupo: "Calc Machine Connect + CCT",
+    nome: "Connect + CCT · Anual",
+    desc: "Connect + Clube do Cálculo Trabalhista por 12 meses.",
+    selo: "Mais completo",
+    temConnect: true,
+    mensal: false,
+    pix: 1450,
+    cartao: 1450,
+    parcelas: 10,
+    links: {
+      pix: "https://www.asaas.com/000/c/ocah4zqoaxkw0cga",
+      card: "https://www.asaas.com/000/c/0ayj4ddw4ont6pe9",
+    },
+  },
+  "combo-mensal": {
+    grupo: "Calc Machine Connect + CCT",
+    nome: "Connect + CCT · Mensal",
+    desc: "Connect + Clube do Cálculo Trabalhista, renovação mensal.",
+    temConnect: true,
+    mensal: true,
+    pix: 147,
+    cartao: 147,
+    parcelas: 1,
+    links: {
+      pix: "https://www.asaas.com/000/c/8gqd300cmj56w54q",
+      card: "https://www.asaas.com/000/c/8gqd300cmj56w54q",
+    },
+  },
+  "connect-anual": {
+    grupo: "Calc Machine Connect",
+    nome: "Connect · Anual",
+    desc: "Só o Calc Machine Connect por 12 meses. Disponível somente no anual.",
+    temConnect: true,
+    mensal: false,
+    pix: 970,
+    cartao: 997,
+    parcelas: 10,
+    links: {
+      pix: "https://www.asaas.com/000/c/2lhub2chf33a31ek",
+      card: "https://www.asaas.com/000/c/9nvynprdba9yvlhn",
+    },
+  },
+  "cct-anual": {
+    grupo: "Clube do Cálculo Trabalhista (CCT)",
+    nome: "CCT · Anual",
+    desc: "Clube do Cálculo Trabalhista por 12 meses.",
+    temConnect: false,
+    mensal: false,
+    pix: 997,
+    cartao: 997.08,
+    parcelas: 12,
+    links: {
+      pix: "https://www.asaas.com/000/c/hy6pqvqf6k0defd2",
+      card: "https://www.asaas.com/000/c/wyvgctfeaguqrk0d",
+    },
+  },
+  "cct-mensal": {
+    grupo: "Clube do Cálculo Trabalhista (CCT)",
+    nome: "CCT · Mensal",
+    desc: "Clube do Cálculo Trabalhista, renovação mensal.",
+    temConnect: false,
+    mensal: true,
+    pix: 97,
+    cartao: 97,
+    parcelas: 1,
+    links: {
+      pix: "https://www.asaas.com/000/c/qah5m85maiic1iyx",
+      card: "https://www.asaas.com/000/c/qah5m85maiic1iyx",
+    },
+  },
+};
+const ORDEM: PlanoId[] = [
+  "combo-anual",
+  "combo-mensal",
+  "connect-anual",
+  "cct-anual",
+  "cct-mensal",
+];
+
+export const Route = createFileRoute("/oferta/")({
+  head: () => ({
+    meta: [
+      { title: "Ensino Plus | Calc Machine Connect e CCT" },
+      {
+        name: "description",
+        content:
+          "Calc Machine Connect + CCT, Connect anual e Clube do Cálculo Trabalhista. Pix à vista ou cartão parcelado.",
+      },
+      { property: "og:title", content: "Ensino Plus: Calc Machine Connect e CCT" },
+      {
+        property: "og:description",
+        content: "Connect + CCT a partir de R$ 147/mês. Connect anual em 10x de R$ 99,70.",
+      },
+    ],
+  }),
+  component: Oferta,
+});
+
+const brl = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+const EMAIL_OK = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const campo =
+  "w-full rounded-xl border border-white/20 bg-white/10 px-4 py-3 text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-[#E8552B]";
+
+function fbq(...args: unknown[]) {
+  try {
+    window.fbq?.(...args);
+  } catch {
+    /* pixel ausente */
+  }
+}
+
+function PrecoPlano({ p }: { p: Plano }) {
+  if (p.mensal)
+    return (
+      <span className="w-full sm:w-auto pl-8 sm:pl-0 sm:text-right whitespace-nowrap flex items-baseline gap-2 sm:block">
+        <span className="block font-black text-xl text-[#ff8a5c]">{brl(p.pix)}</span>
+        <span className="block text-[11px] text-white/60">por mês</span>
+      </span>
+    );
+  return (
+    <span className="w-full sm:w-auto pl-8 sm:pl-0 sm:text-right whitespace-nowrap flex items-baseline gap-2 sm:block">
+      <span className="block font-black text-xl text-[#ff8a5c]">
+        {p.parcelas}x {brl(p.cartao / p.parcelas)}
+      </span>
+      <span className="block text-[11px] text-white/60">ou {brl(p.pix)} à vista no Pix</span>
+    </span>
+  );
+}
+
+const INCLUSO = [
+  {
+    t: "Calc Machine Connect",
+    d: "Cole a sentença na sua IA (Claude, ChatGPT ou Gemini) e receba o cálculo pronto para o PJe-Calc (.PJC).",
+  },
+  {
+    t: "CCT: Clube do Cálculo Trabalhista",
+    d: "Cursos, materiais e suporte para a rotina de cálculos trabalhistas.",
+  },
+  {
+    t: "Acesso na sua conta da Suite Plus",
+    d: "Tudo liberado no mesmo e-mail que você usa na Suite.",
+  },
+];
+
+const FAQ = [
+  {
+    p: "Como recebo o acesso?",
+    r: "Depois que o pagamento é confirmado, nossa equipe libera o plano escolhido na sua conta da Suite Plus, no e-mail que você informar aqui. A liberação é feita em até 24 horas.",
+  },
+  {
+    p: "A IA está inclusa no Connect?",
+    r: "Não. Para usar o Calc Machine Connect você precisa ter uma IA paga (Claude Pro, ChatGPT Plus ou Gemini), contratada à parte, direto com a empresa da IA.",
+  },
+  {
+    p: "Preciso ter conta na Suite Plus?",
+    r: "Sim. Use o mesmo e-mail da sua conta. Se ainda não tem, crie grátis antes de pagar pelo link indicado no formulário.",
+  },
+  {
+    p: "Quais as formas de pagamento?",
+    r: "Planos anuais: Pix à vista ou cartão parcelado (pagamento único, não renova sozinho). Planos mensais: cobrança mensal no Pix, boleto ou cartão.",
+  },
+];
+
+function Oferta() {
+  const [planoId, setPlanoId] = useState<PlanoId>("combo-anual");
+  const [nome, setNome] = useState("");
+  const [email, setEmail] = useState("");
+  const [telefone, setTelefone] = useState("");
+  const [iaPaga, setIaPaga] = useState(false);
+  const [erro, setErro] = useState("");
+  const [destino, setDestino] = useState<string | null>(null);
+  const [enviando, setEnviando] = useState(false);
+
+  const plano = PLANOS[planoId];
+  const pacote = `Oferta: ${plano.nome}`;
+
+  useEffect(() => {
+    trackCmcEvent("PageView", { promo: "oferta" });
+  }, []);
+
+  // Captura parcial: salva assim que houver e-mail válido ou WhatsApp com DDD.
+  const ultimo = useRef("");
+  const salvar = useRef<() => void>(() => {});
+  salvar.current = () => {
+    if (enviando || destino) return;
+    const em = email.trim().toLowerCase();
+    const tel = telefone.replace(/\D/g, "");
+    const dados = {
+      promo: PROMO,
+      pacote,
+      creditos: null,
+      valor: plano.pix,
+      nome: nome.trim() || undefined,
+      email: EMAIL_OK.test(em) ? em : undefined,
+      telefone: tel.length >= 10 ? tel : undefined,
+      etapa: "preencheu" as const,
+    };
+    if (!dados.email && !dados.telefone) return;
+    const chave = JSON.stringify(dados);
+    if (chave === ultimo.current) return;
+    ultimo.current = chave;
+    void saveCreditoLead(dados);
+  };
+  useEffect(() => {
+    const t = setTimeout(() => salvar.current(), 800);
+    return () => clearTimeout(t);
+  }, [nome, email, telefone, planoId]);
+  useEffect(() => {
+    const aoSair = () => salvar.current();
+    window.addEventListener("pagehide", aoSair);
+    return () => window.removeEventListener("pagehide", aoSair);
+  }, []);
+
+  const pagar = async (forma: "pix" | "card") => {
+    setErro("");
+    const em = email.trim().toLowerCase();
+    const tel = telefone.replace(/\D/g, "");
+    if (nome.trim().length < 2) return setErro("Informe seu nome.");
+    if (!EMAIL_OK.test(em)) return setErro("Informe o e-mail da sua conta na Suite Plus.");
+    if (tel.length < 10) return setErro("Informe seu WhatsApp com DDD.");
+    if (plano.temConnect && !iaPaga)
+      return setErro("Marque que você entendeu que precisa ter uma IA paga para continuar.");
+
+    const valor = forma === "pix" || plano.mensal ? plano.pix : plano.cartao;
+    const rotulo = plano.mensal ? "Mensal" : forma === "pix" ? "Pix" : "Cartão";
+    setEnviando(true);
+    await saveCreditoLead({
+      promo: PROMO,
+      pacote: `${pacote} (${rotulo})`,
+      creditos: null,
+      valor,
+      nome: nome.trim(),
+      email: em,
+      telefone: tel,
+      etapa: "enviou",
+    });
+    fbq("track", "Lead", { content_name: pacote, value: valor, currency: "BRL" });
+    fbq("track", "InitiateCheckout", { content_name: pacote, value: valor, currency: "BRL" });
+    trackCmcEvent("OfertaCheckout", { pacote, forma: rotulo });
+
+    const url = plano.links[forma];
+    setDestino(url);
+    setEnviando(false);
+    window.location.href = url;
+  };
+
+  let grupoAnterior = "";
+
+  return (
+    <div className="min-h-screen bg-[#0F1F1A] text-white">
+      <WhatsAppFloat
+        href={`https://wa.me/${WHATSAPP}?text=${encodeURIComponent("Olá! Tenho uma dúvida sobre os planos do Connect e do CCT.")}`}
+        label="Tirar dúvidas"
+        event="Oferta_Whatsapp"
+        onClick={() => trackCmcEvent("Oferta_Whatsapp", { promo: "oferta" })}
+      />
+
+      <section className="relative overflow-hidden">
+        <div
+          className="absolute inset-0 opacity-50"
+          style={{
+            backgroundImage:
+              "radial-gradient(circle at 85% 10%, rgba(232,85,43,.45), transparent 45%), radial-gradient(circle at 5% 95%, rgba(232,85,43,.25), transparent 40%)",
+          }}
+        />
+        <div className="container mx-auto px-4 py-10 md:py-14 relative">
+          <div className="max-w-6xl mx-auto grid lg:grid-cols-2 gap-10 items-start">
+            <div>
+              <p className="text-[#ff8a5c] font-bold uppercase tracking-wider text-sm mb-3">
+                Ensino Plus
+              </p>
+              <h1 className="text-4xl md:text-5xl font-black leading-[1.05] mb-4">
+                Seus cálculos trabalhistas <span className="text-[#ff8a5c]">mais rápidos</span>, com
+                IA e formação.
+              </h1>
+              <p className="text-lg text-white/75 mb-8">
+                Escolha o plano: Calc Machine Connect + CCT, só o Connect ou só o Clube do Cálculo
+                Trabalhista.
+              </p>
+              <ul className="space-y-4 max-w-md">
+                {INCLUSO.map((b) => (
+                  <li key={b.t} className="flex items-start gap-3">
+                    <CheckCircle2 className="w-6 h-6 text-[#ff8a5c] shrink-0" />
+                    <div>
+                      <p className="font-bold leading-tight">{b.t}</p>
+                      <p className="text-sm text-white/60">{b.d}</p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-8 max-w-md rounded-xl border-2 border-red-500 bg-red-500/10 p-4">
+                <p className="font-black text-red-300 flex items-center gap-2">
+                  <AlertTriangle className="w-5 h-5" /> Para o Connect, é preciso ter uma IA paga
+                </p>
+                <p className="text-sm text-white/75 mt-1">
+                  Claude Pro, ChatGPT Plus ou Gemini. A IA não está inclusa e é contratada à parte.
+                </p>
+              </div>
+            </div>
+
+            <div className="lg:sticky lg:top-6">
+              <div className="bg-white/5 border-2 border-[#E8552B]/60 rounded-2xl p-6 md:p-7 shadow-2xl">
+                {destino ? (
+                  <div className="text-center py-6">
+                    <BadgeCheck className="w-12 h-12 mx-auto mb-3" />
+                    <h2 className="text-2xl font-black mb-2">Dados recebidos!</h2>
+                    <p className="text-white/70 mb-5">Falta só concluir o pagamento.</p>
+                    <a
+                      href={destino}
+                      className="inline-flex justify-center w-full rounded-xl bg-[#E8552B] hover:brightness-110 font-black uppercase py-4"
+                    >
+                      Ir para o pagamento
+                    </a>
+                  </div>
+                ) : (
+                  <form onSubmit={(e) => e.preventDefault()} noValidate>
+                    <h2 className="text-xl font-black mb-3">1. Escolha seu plano</h2>
+                    <div
+                      role="radiogroup"
+                      aria-label="Escolha seu plano"
+                      className="space-y-2 mb-6"
+                    >
+                      {ORDEM.map((id) => {
+                        const pl = PLANOS[id];
+                        const ativo = id === planoId;
+                        const titulo = pl.grupo !== grupoAnterior ? pl.grupo : null;
+                        grupoAnterior = pl.grupo;
+                        return (
+                          <div key={id}>
+                            {titulo && (
+                              <p className="text-xs font-bold uppercase tracking-wider text-white/50 mt-4 mb-2">
+                                {titulo}
+                              </p>
+                            )}
+                            <label
+                              className={`relative flex flex-wrap sm:flex-nowrap items-center gap-x-3 gap-y-1 rounded-xl border-2 px-4 py-3 cursor-pointer transition ${ativo ? "border-[#E8552B] bg-[#E8552B]/15" : "border-white/15 hover:border-white/35"}`}
+                            >
+                              <input
+                                type="radio"
+                                name="plano"
+                                checked={ativo}
+                                onChange={() => setPlanoId(id)}
+                                className="accent-[#E8552B] w-5 h-5 shrink-0"
+                              />
+                              <span className="flex-1 min-w-0">
+                                <span className="font-black block leading-tight">{pl.nome}</span>
+                                <span className="text-xs text-white/60 block">{pl.desc}</span>
+                                {pl.selo && (
+                                  <span className="inline-block mt-1 bg-[#E8552B] rounded-full px-2 py-0.5 text-[10px] font-black uppercase">
+                                    {pl.selo}
+                                  </span>
+                                )}
+                              </span>
+                              <PrecoPlano p={pl} />
+                            </label>
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    <h2 className="text-xl font-black mb-3">2. Seus dados</h2>
+                    <div className="space-y-3">
+                      <div>
+                        <label htmlFor="of-nome" className="block text-sm font-bold mb-1">
+                          Nome
+                        </label>
+                        <input
+                          id="of-nome"
+                          autoComplete="name"
+                          value={nome}
+                          onChange={(e) => setNome(e.target.value)}
+                          className={campo}
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor="of-email" className="block text-sm font-bold mb-1">
+                          E-mail da sua conta na Suite Plus
+                        </label>
+                        <input
+                          id="of-email"
+                          type="email"
+                          autoComplete="email"
+                          inputMode="email"
+                          value={email}
+                          onChange={(e) => setEmail(e.target.value)}
+                          className={campo}
+                        />
+                        <p className="text-xs text-white/60 mt-1">
+                          O acesso é liberado neste e-mail.{" "}
+                          <a
+                            href="https://suiteplus.ensinoplus.com.br/register"
+                            target="_blank"
+                            rel="noreferrer"
+                            className="underline"
+                          >
+                            Ainda não tem conta? Crie grátis
+                          </a>
+                        </p>
+                      </div>
+                      <div>
+                        <label htmlFor="of-tel" className="block text-sm font-bold mb-1">
+                          WhatsApp com DDD
+                        </label>
+                        <input
+                          id="of-tel"
+                          type="tel"
+                          autoComplete="tel"
+                          inputMode="tel"
+                          placeholder="(85) 99999-9999"
+                          value={telefone}
+                          onChange={(e) => setTelefone(e.target.value)}
+                          className={campo}
+                        />
+                      </div>
+                    </div>
+
+                    {plano.temConnect && (
+                      <label
+                        htmlFor="of-ia"
+                        className="mt-5 flex gap-3 items-start rounded-xl border-2 border-red-500 bg-red-500/10 p-4 cursor-pointer"
+                      >
+                        <input
+                          id="of-ia"
+                          type="checkbox"
+                          checked={iaPaga}
+                          onChange={(e) => setIaPaga(e.target.checked)}
+                          className="mt-1 w-5 h-5 accent-red-500 shrink-0"
+                        />
+                        <span className="text-sm">
+                          <strong className="text-red-300">
+                            Entendi que preciso ter uma IA PAGA
+                          </strong>{" "}
+                          (Claude Pro, ChatGPT Plus ou Gemini). A IA <u>não está inclusa</u> no
+                          Connect e é contratada à parte, direto com a empresa da IA.
+                        </span>
+                      </label>
+                    )}
+
+                    {erro && (
+                      <p role="alert" className="text-red-300 font-bold text-sm mt-3">
+                        {erro}
+                      </p>
+                    )}
+
+                    {plano.mensal ? (
+                      <button
+                        type="button"
+                        disabled={enviando}
+                        onClick={() => void pagar("pix")}
+                        className="mt-5 w-full flex items-center justify-center gap-2 rounded-xl bg-[#E8552B] hover:brightness-110 disabled:opacity-60 font-black uppercase py-4 px-3 transition"
+                      >
+                        <RefreshCw className="w-5 h-5" /> Assinar por {brl(plano.pix)}/mês
+                      </button>
+                    ) : (
+                      <div className="grid sm:grid-cols-2 gap-3 mt-5">
+                        <button
+                          type="button"
+                          disabled={enviando}
+                          onClick={() => void pagar("pix")}
+                          className="flex items-center justify-center gap-2 rounded-xl bg-[#E8552B] hover:brightness-110 disabled:opacity-60 font-black uppercase py-4 px-3 transition text-sm"
+                        >
+                          <QrCode className="w-5 h-5" /> Pix {brl(plano.pix)}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={enviando}
+                          onClick={() => void pagar("card")}
+                          className="flex items-center justify-center gap-2 rounded-xl bg-white text-[#0F1F1A] hover:bg-white/90 disabled:opacity-60 font-black uppercase py-4 px-3 transition text-sm"
+                        >
+                          <CreditCard className="w-5 h-5" /> {plano.parcelas}x{" "}
+                          {brl(plano.cartao / plano.parcelas)}
+                        </button>
+                      </div>
+                    )}
+                    <p className="text-xs text-white/50 text-center mt-3 flex items-center justify-center gap-1">
+                      <ShieldCheck className="w-4 h-4" /> Pagamento seguro pelo Asaas. Acesso
+                      liberado em até 24h após a confirmação.
+                    </p>
+                  </form>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="py-14 border-t border-white/10">
+        <div className="container mx-auto px-4 max-w-5xl">
+          <h2 className="text-3xl font-black text-center mb-8">Tabela de valores</h2>
+          <div className="grid md:grid-cols-3 gap-5">
+            {[
+              {
+                t: "Calc Machine Connect + CCT",
+                l: ["Mensal: R$ 147,00", "Anual: R$ 1.450,00"],
+              },
+              {
+                t: "Calc Machine Connect",
+                l: [
+                  "Anual à vista: R$ 970,00",
+                  "Anual parcelado: 10x de R$ 99,70",
+                  "Disponível somente na modalidade anual",
+                ],
+              },
+              {
+                t: "Clube do Cálculo Trabalhista (CCT)",
+                l: [
+                  "Mensal: R$ 97,00",
+                  "Anual à vista: R$ 997,00",
+                  "Anual parcelado: 12x de R$ 83,09",
+                ],
+              },
+            ].map((c) => (
+              <div key={c.t} className="bg-white/5 border border-white/10 rounded-2xl p-6">
+                <h3 className="font-black text-lg mb-3">{c.t}</h3>
+                <ul className="space-y-1 text-white/75 text-sm">
+                  {c.l.map((x) => (
+                    <li key={x}>{x}</li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="py-14 border-t border-white/10">
+        <div className="container mx-auto px-4 max-w-3xl">
+          <h2 className="text-3xl font-black text-center mb-8">Dúvidas frequentes</h2>
+          <div className="space-y-3">
+            {FAQ.map((f) => (
+              <details key={f.p} className="bg-white/5 border border-white/10 rounded-xl p-4">
+                <summary className="font-bold cursor-pointer">{f.p}</summary>
+                <p className="text-white/70 mt-2 text-sm">{f.r}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <footer className="py-8 text-center text-sm text-white/50">
+        <p className="inline-flex items-center gap-2">
+          <ShieldCheck className="w-4 h-4" /> Ensino Plus · Calc Machine Connect · CCT
+        </p>
+      </footer>
+    </div>
+  );
+}

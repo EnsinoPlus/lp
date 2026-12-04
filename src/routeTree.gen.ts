@@ -17,6 +17,7 @@ import { Route as RelatorioPromo1010IndexRouteImport } from './routes/relatorio-
 import { Route as PromocreditosIndexRouteImport } from './routes/promocreditos/index'
 import { Route as PrimeiraRecargaIndexRouteImport } from './routes/primeira-recarga/index'
 import { Route as PontoMagicoIndexRouteImport } from './routes/ponto-magico/index'
+import { Route as OfertaIndexRouteImport } from './routes/oferta/index'
 import { Route as MigradorPjecalcIndexRouteImport } from './routes/migrador-pjecalc/index'
 import { Route as LivroPjecalcVicelmoIndexRouteImport } from './routes/livro-pjecalc-vicelmo/index'
 import { Route as ImpugnadorIndexRouteImport } from './routes/impugnador/index'
@@ -82,6 +83,11 @@ const PrimeiraRecargaIndexRoute = PrimeiraRecargaIndexRouteImport.update({
 const PontoMagicoIndexRoute = PontoMagicoIndexRouteImport.update({
   id: '/ponto-magico/',
   path: '/ponto-magico/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OfertaIndexRoute = OfertaIndexRouteImport.update({
+  id: '/oferta/',
+  path: '/oferta/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MigradorPjecalcIndexRoute = MigradorPjecalcIndexRouteImport.update({
@@ -239,6 +245,7 @@ export interface FileRoutesByFullPath {
   '/impugnador/': typeof ImpugnadorIndexRoute
   '/livro-pjecalc-vicelmo/': typeof LivroPjecalcVicelmoIndexRoute
   '/migrador-pjecalc/': typeof MigradorPjecalcIndexRoute
+  '/oferta/': typeof OfertaIndexRoute
   '/ponto-magico/': typeof PontoMagicoIndexRoute
   '/primeira-recarga/': typeof PrimeiraRecargaIndexRoute
   '/promocreditos/': typeof PromocreditosIndexRoute
@@ -273,6 +280,7 @@ export interface FileRoutesByTo {
   '/impugnador': typeof ImpugnadorIndexRoute
   '/livro-pjecalc-vicelmo': typeof LivroPjecalcVicelmoIndexRoute
   '/migrador-pjecalc': typeof MigradorPjecalcIndexRoute
+  '/oferta': typeof OfertaIndexRoute
   '/ponto-magico': typeof PontoMagicoIndexRoute
   '/primeira-recarga': typeof PrimeiraRecargaIndexRoute
   '/promocreditos': typeof PromocreditosIndexRoute
@@ -308,6 +316,7 @@ export interface FileRoutesById {
   '/impugnador/': typeof ImpugnadorIndexRoute
   '/livro-pjecalc-vicelmo/': typeof LivroPjecalcVicelmoIndexRoute
   '/migrador-pjecalc/': typeof MigradorPjecalcIndexRoute
+  '/oferta/': typeof OfertaIndexRoute
   '/ponto-magico/': typeof PontoMagicoIndexRoute
   '/primeira-recarga/': typeof PrimeiraRecargaIndexRoute
   '/promocreditos/': typeof PromocreditosIndexRoute
@@ -344,6 +353,7 @@ export interface FileRouteTypes {
     | '/impugnador/'
     | '/livro-pjecalc-vicelmo/'
     | '/migrador-pjecalc/'
+    | '/oferta/'
     | '/ponto-magico/'
     | '/primeira-recarga/'
     | '/promocreditos/'
@@ -378,6 +388,7 @@ export interface FileRouteTypes {
     | '/impugnador'
     | '/livro-pjecalc-vicelmo'
     | '/migrador-pjecalc'
+    | '/oferta'
     | '/ponto-magico'
     | '/primeira-recarga'
     | '/promocreditos'
@@ -412,6 +423,7 @@ export interface FileRouteTypes {
     | '/impugnador/'
     | '/livro-pjecalc-vicelmo/'
     | '/migrador-pjecalc/'
+    | '/oferta/'
     | '/ponto-magico/'
     | '/primeira-recarga/'
     | '/promocreditos/'
@@ -447,6 +459,7 @@ export interface RootRouteChildren {
   ImpugnadorIndexRoute: typeof ImpugnadorIndexRoute
   LivroPjecalcVicelmoIndexRoute: typeof LivroPjecalcVicelmoIndexRoute
   MigradorPjecalcIndexRoute: typeof MigradorPjecalcIndexRoute
+  OfertaIndexRoute: typeof OfertaIndexRoute
   PontoMagicoIndexRoute: typeof PontoMagicoIndexRoute
   PrimeiraRecargaIndexRoute: typeof PrimeiraRecargaIndexRoute
   PromocreditosIndexRoute: typeof PromocreditosIndexRoute
@@ -516,6 +529,13 @@ declare module '@tanstack/react-router' {
       path: '/ponto-magico'
       fullPath: '/ponto-magico/'
       preLoaderRoute: typeof PontoMagicoIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/oferta/': {
+      id: '/oferta/'
+      path: '/oferta'
+      fullPath: '/oferta/'
+      preLoaderRoute: typeof OfertaIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/migrador-pjecalc/': {
@@ -714,6 +734,7 @@ const rootRouteChildren: RootRouteChildren = {
   ImpugnadorIndexRoute: ImpugnadorIndexRoute,
   LivroPjecalcVicelmoIndexRoute: LivroPjecalcVicelmoIndexRoute,
   MigradorPjecalcIndexRoute: MigradorPjecalcIndexRoute,
+  OfertaIndexRoute: OfertaIndexRoute,
   PontoMagicoIndexRoute: PontoMagicoIndexRoute,
   PrimeiraRecargaIndexRoute: PrimeiraRecargaIndexRoute,
   PromocreditosIndexRoute: PromocreditosIndexRoute,

@@ -30,6 +30,11 @@ const PACOTES: { id: string; txt: string; promo: CreditoLead["promo"]; creditos:
   { id: "Black Week: Connect + CCT + Ebook", txt: "Black Week: Connect + CCT + Ebook (R$ 987,50)", promo: "black-week", creditos: null, valor: 987.5 },
   { id: "Black Week: Connect", txt: "Black Week: só Connect (R$ 897)", promo: "black-week", creditos: null, valor: 897 },
   { id: "Black Week: Connect + Ebook", txt: "Black Week: só Connect + Ebook (R$ 942)", promo: "black-week", creditos: null, valor: 942 },
+  { id: "Oferta: Connect + CCT · Anual", txt: "Oferta: Connect + CCT anual (R$ 1.450)", promo: "black-week", creditos: null, valor: 1450 },
+  { id: "Oferta: Connect + CCT · Mensal", txt: "Oferta: Connect + CCT mensal (R$ 147)", promo: "black-week", creditos: null, valor: 147 },
+  { id: "Oferta: Connect · Anual", txt: "Oferta: Connect anual (R$ 970 Pix / R$ 997 cartão)", promo: "black-week", creditos: null, valor: 970 },
+  { id: "Oferta: CCT · Anual", txt: "Oferta: CCT anual (R$ 997)", promo: "black-week", creditos: null, valor: 997 },
+  { id: "Oferta: CCT · Mensal", txt: "Oferta: CCT mensal (R$ 97)", promo: "black-week", creditos: null, valor: 97 },
 ];
 const ORIGENS = ["Grupo de WhatsApp", "Link da bio", "Story", "E-mail", "Outro"];
 
@@ -224,7 +229,7 @@ export function CmcCreditosLeads({
             <option value="todas">Todas as promoções</option>
             <option value="primeira-recarga">Primeira Recarga</option>
             <option value="11-11">11.11 Mais Créditos</option>
-            <option value="black-week">Black Week</option>
+            <option value="black-week">Ofertas (Black Week e oferta geral)</option>
           </select>
           <input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar nome, e-mail, WhatsApp ou origem"
             style={{ ...btn, flex: "1 1 220px", cursor: "text" }} />

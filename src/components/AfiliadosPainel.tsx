@@ -47,6 +47,7 @@ const input: React.CSSProperties = {
 };
 
 const PRODUTOS: { slug: string; nome: string }[] = [
+  { slug: "oferta", nome: "Oferta geral (Connect + CCT, Connect, CCT)" },
   { slug: "calc-machine-connect", nome: "Calc Machine Connect" },
   { slug: "promocreditos", nome: "Promo Créditos" },
   { slug: "livro-pjecalc-vicelmo", nome: "Livro PJe-Calc (Vicelmo)" },

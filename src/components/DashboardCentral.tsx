@@ -388,7 +388,7 @@ export function DashboardCentral() {
   const abas: { id: Aba; txt: string }[] = [
     { id: "todos", txt: `Todos os leads (${pessoasCentral})` },
     { id: "afiliados", txt: `Afiliados (${new Set(central.filter((c) => (c.utm_source || "").toLowerCase() === "afiliado").map((c) => (c.utm_medium || "").trim())).size})` },
-    { id: "blackweek", txt: `Black Week (${creditos.filter((c) => c.promo === "black-week" && !c.email?.endsWith(".invalid")).length})` },
+    { id: "blackweek", txt: `Ofertas (${creditos.filter((c) => c.promo === "black-week" && !c.email?.endsWith(".invalid")).length})` },
     { id: "creditos", txt: `Créditos${paraLiberar ? ` (${paraLiberar} para liberar)` : ""}` },
     { id: "geral", txt: "Calc Machine: visão geral" },
     { id: "recuperacao", txt: `Calc Machine: recuperação (${recCobranca.length + recForm.length})` },
