@@ -133,14 +133,27 @@ function Assinar() {
         const d = await (await fetch(`${API}/plans`)).json();
         if (cancelado) return;
         // Anuais primeiro (o primeiro fica pré-selecionado), depois os mensais (Connect e Connect + CCT).
-        planos = [...(d.plans || [])].sort(
-          (a: Plano, b: Plano) => Number(ehMensal(a)) - Number(ehMensal(b)),
-        );
+        // Connect sozinho só é vendido no anual: o "Connect - Mensal" não aparece.
+        planos = [...(d.plans || [])]
+          .filter((p: Plano) => !(ehMensal(p) && !ehKitCct(p)))
+          .sort((a: Plano, b: Plano) => Number(ehMensal(a)) - Number(ehMensal(b)));
         if (!planos.length) {
           $("carregando").textContent = "Nenhum plano disponível no momento.";
           return;
         }
         renderPlanos(new URLSearchParams(location.search).get("plano"));
+        // Faixa com o preço real do Connect anual (o mesmo cadastrado nas Assinaturas).
+        const anual = planos.find((p) => !ehKitCct(p) && !ehMensal(p));
+        const faixa = raiz.querySelector<HTMLElement>("#faixaPreco");
+        if (anual && faixa) {
+          const n = Number(anual.cartao_parcelas_max) || 1;
+          const pixAnual = anual.prices.pix_recorrente ?? anual.prices.pix;
+          const partes = [
+            anual.prices.card && n > 1 ? `${n}× ${brl(anual.prices.card / n)}` : "",
+            pixAnual ? `${brl(pixAnual)} à vista` : "",
+          ].filter(Boolean);
+          if (partes.length) faixa.textContent = partes.join(" ou ");
+        }
         // Chegou ao checkout. Dá à campanha um sinal bem mais frequente que a cobrança gerada.
         fbq("track", "InitiateCheckout", {
           value: plano && forma ? Number(plano.prices[forma]) : 0,
@@ -415,7 +428,7 @@ const CSS = String.raw`.asn { --ink:#0F1F1A; --paper:#F3EFE6; --signal:#E8552B; 
 .asn .ia-paga.falta { box-shadow:0 0 0 4px rgba(214,45,32,.35); }
 `;
 
-const HTML = String.raw`<div class="faixa-promo" role="note">🎁 Lançamento: 10× R$ 97,00 + 2 MESES GRÁTIS · por tempo limitado</div>
+const HTML = String.raw`<div class="faixa-promo" role="note">🎁 Lançamento: <span id="faixaPreco">10× R$ 99,70 ou R$ 970,00 à vista</span> + 2 MESES GRÁTIS · por tempo limitado</div>
 <main>
   <h1>Assinar Calc Machine Connect</h1>
   <p class="sub">Informe seus dados para assinar. Não precisa de login.</p>

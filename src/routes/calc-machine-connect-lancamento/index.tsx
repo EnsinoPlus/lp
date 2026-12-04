@@ -186,7 +186,7 @@ const PAGAMENTOS = ["Pix", "Qualquer cartão (10× no lançamento)"];
 const FAQ = [
   {
     q: "Como funciona a oferta de lançamento?",
-    a: "Na 1ª onda, o acesso ilimitado (R$ 1.997) sai por metade: R$ 97,00 em 10× em qualquer cartão ou R$ 897 à vista no Pix, e com 2 meses grátis de bônus. As vagas são limitadas — quando a onda fecha, o preço volta a R$ 1.997 (ou 12× R$ 197).",
+    a: "Na 1ª onda, o acesso ilimitado (R$ 1.997) sai por metade: 10× de R$ 99,70 em qualquer cartão ou R$ 970 à vista no Pix, e com 2 meses grátis de bônus. As vagas são limitadas — quando a onda fecha, o preço volta a R$ 1.997 (ou 12× R$ 197).",
   },
   {
     q: "O que está incluso no acesso?",
@@ -533,9 +533,9 @@ function Lancamento() {
               <p className="text-muted-foreground">
                 <span className="line-through">De R$ 1.997</span> · por metade no lançamento
               </p>
-              <p className="text-5xl md:text-6xl font-black mt-1">R$ 97,00 em 10×</p>
+              <p className="text-5xl md:text-6xl font-black mt-1">10× R$ 99,70</p>
               <p className="text-lg font-bold mt-1">Qualquer cartão</p>
-              <p className="text-lg font-bold text-[#E8552B] mt-1">À vista no Pix: R$ 897</p>
+              <p className="text-lg font-bold text-[#E8552B] mt-1">À vista no Pix: R$ 970</p>
               <div className="inline-flex items-center gap-2 bg-[#F7E0D6] text-[#E8552B] rounded-full px-4 py-1.5 text-sm font-bold mt-4">
                 <Gift className="w-4 h-4" /> + 2 meses grátis (bônus de lançamento)
               </div>
