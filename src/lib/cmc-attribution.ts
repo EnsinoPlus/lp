@@ -4,10 +4,30 @@
  * A URL atual, quando traz algum parâmetro, substitui a anterior inteira: origens não se misturam.
  */
 
+import { normalizeOriginCode } from "@/lib/signup-origin";
+
 const STORAGE_KEY = "cmc_atribuicao";
 const VALIDADE_MS = 30 * 24 * 60 * 60 * 1000;
 
-const ehParametroDeOrigem = (k: string) => /^(utm_.+|fbclid|gclid|placement|ad)$/i.test(k);
+const ehParametroDeOrigem = (k: string) =>
+  /^(utm_.+|fbclid|gclid|placement|ad|origem|src)$/i.test(k);
+
+/**
+ * Venda de afiliado: o link traz ?origem=CODIGO (ou src=). Sem UTM própria, a visita vira
+ * utm_source=afiliado e utm_medium=CODIGO, e entra na aba Afiliados do dashboard.
+ * Link no padrão completo: ?utm_source=afiliado&utm_medium=CODIGO&utm_campaign=PRODUTO&origem=CODIGO
+ */
+function marcarAfiliado(d: Record<string, string>): Record<string, string> {
+  const bruto = d.origem || d.src;
+  if (!bruto) return d;
+  const codigo = normalizeOriginCode(bruto);
+  if (!codigo) return d;
+  const out: Record<string, string> = { ...d, origem: codigo };
+  delete out.src;
+  if (!out.utm_source) out.utm_source = "afiliado";
+  if (out.utm_source === "afiliado" && !out.utm_medium) out.utm_medium = codigo;
+  return out;
+}
 
 export function cmcAtribuicao(): Record<string, string> {
   if (typeof window === "undefined") return {};
@@ -17,8 +37,9 @@ export function cmcAtribuicao(): Record<string, string> {
   });
   try {
     if (Object.keys(daUrl).length) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ em: Date.now(), dados: daUrl }));
-      return daUrl;
+      const dados = marcarAfiliado(daUrl);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ em: Date.now(), dados }));
+      return dados;
     }
     const salvo = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") as {
       em?: number;
@@ -28,5 +49,5 @@ export function cmcAtribuicao(): Record<string, string> {
   } catch {
     // sem localStorage: fica só com a URL
   }
-  return daUrl;
+  return marcarAfiliado(daUrl);
 }

@@ -13,6 +13,7 @@ import { CmcAvaliacoesLista } from "@/components/CmcAvaliacoesLista";
 import { CmcCreditosLeads } from "@/components/CmcCreditosLeads";
 import { BlackWeekPainel } from "@/components/BlackWeekPainel";
 import { LeadsCentralLista } from "@/components/LeadsCentral";
+import { AfiliadosPainel } from "@/components/AfiliadosPainel";
 import { fetchLeadsCentral, type LeadCentral } from "@/lib/leads-central";
 import { listCreditos, type CreditoLead } from "@/lib/cmc-creditos";
 
@@ -32,7 +33,7 @@ const C = {
 };
 
 type Periodo = "hoje" | "7d" | "30d" | "tudo";
-type Aba = "todos" | "blackweek" | "geral" | "recuperacao" | "creditos" | "contatos" | "leads" | "avaliacoes";
+type Aba = "todos" | "afiliados" | "blackweek" | "geral" | "recuperacao" | "creditos" | "contatos" | "leads" | "avaliacoes";
 
 const NOME_EVENTO: Record<string, string> = {
   PageView: "Visita na página",
@@ -386,6 +387,7 @@ export function DashboardCentral() {
   const paraLiberar = creditos.filter((c) => c.status === "pago").length;
   const abas: { id: Aba; txt: string }[] = [
     { id: "todos", txt: `Todos os leads (${pessoasCentral})` },
+    { id: "afiliados", txt: `Afiliados (${new Set(central.filter((c) => (c.utm_source || "").toLowerCase() === "afiliado").map((c) => (c.utm_medium || "").trim())).size})` },
     { id: "blackweek", txt: `Black Week (${creditos.filter((c) => c.promo === "black-week" && !c.email?.endsWith(".invalid")).length})` },
     { id: "creditos", txt: `Créditos${paraLiberar ? ` (${paraLiberar} para liberar)` : ""}` },
     { id: "geral", txt: "Calc Machine: visão geral" },
@@ -528,6 +530,8 @@ export function DashboardCentral() {
         )}
 
         {aba === "todos" && <LeadsCentralLista rows={central} />}
+
+        {aba === "afiliados" && <AfiliadosPainel rows={central} />}
 
         {aba === "blackweek" && <BlackWeekPainel dados={dados} creditos={creditos} />}
 
