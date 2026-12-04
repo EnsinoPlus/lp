@@ -256,8 +256,43 @@ function CalcMachineConnect() {
       }
     })();
 
+    // Ciência da IA paga: os botões que levam ao checkout só seguem com a caixa marcada.
+    const onClickAceite = (ev: Event) => {
+      const a = (ev.target as Element | null)?.closest?.("a") as HTMLAnchorElement | null;
+      if (!a || !/\/calc-machine-connect\/assinar/.test(a.getAttribute("href") || "")) return;
+      const caixa = raiz.querySelector<HTMLInputElement>("#iaPagaPagina");
+      const aviso = raiz.querySelector<HTMLElement>("#ia-aceite-msg");
+      if (!caixa) return;
+      if (!caixa.checked) {
+        ev.preventDefault();
+        ev.stopImmediatePropagation();
+        if (aviso) aviso.hidden = false;
+        const box = raiz.querySelector<HTMLElement>("#ia-aceite");
+        box?.scrollIntoView({ block: "center", behavior: "smooth" });
+        if (box) box.style.boxShadow = "0 0 0 5px rgba(214,45,32,.45)";
+        return;
+      }
+      const u = new URL(a.href, window.location.href);
+      u.searchParams.set("ia", "1");
+      a.href = u.toString();
+    };
+    const onMudaAceite = () => {
+      const caixa = raiz.querySelector<HTMLInputElement>("#iaPagaPagina");
+      const aviso = raiz.querySelector<HTMLElement>("#ia-aceite-msg");
+      const box = raiz.querySelector<HTMLElement>("#ia-aceite");
+      if (caixa?.checked) {
+        if (aviso) aviso.hidden = true;
+        if (box) box.style.boxShadow = "";
+        trackCmcEvent("CMC_AceiteIA", {});
+      }
+    };
+    raiz.addEventListener("click", onClickAceite, true);
+    raiz.addEventListener("change", onMudaAceite);
+
     return () => {
       cancelado = true;
+      raiz.removeEventListener("click", onClickAceite, true);
+      raiz.removeEventListener("change", onMudaAceite);
       raiz.removeEventListener("click", onClickMeta);
       handlers.forEach(([b, h]) => b.removeEventListener("click", h));
       handlersCopiar.forEach(([b, h]) => b.removeEventListener("click", h));
@@ -482,6 +517,8 @@ const HTML = String.raw`
     <div class="eyebrow">Planos</div>
     <h2>Escolha como assinar</h2>
     <p class="lead">Pix ou cartão. Nos planos com renovação automática, você não precisa lembrar de pagar de novo.</p>
+    <label id="ia-aceite" for="iaPagaPagina" style="display:flex;gap:12px;align-items:flex-start;margin:22px 0 4px;padding:14px 16px;background:#fff0ec;border:2px solid #d62d20;border-radius:12px;color:#b3140a;line-height:1.4;cursor:pointer;font-size:1rem"><input id="iaPagaPagina" type="checkbox" style="width:22px;height:22px;flex:0 0 22px;margin:2px 0 0;accent-color:#d62d20"> <span><strong>Entendi que preciso ter uma IA PAGA para conectar e usar o Calc Machine Connect</strong> (Claude Pro, ChatGPT Plus ou Gemini). A IA <u>não está inclusa</u> na assinatura e é contratada à parte, direto com a empresa da IA.</span></label>
+    <p id="ia-aceite-msg" role="alert" hidden style="color:#ffb4a8;font-weight:800;margin:6px 0 0">Marque a caixa acima para continuar a assinatura.</p>
     <div id="planos-lista" class="planos"></div>
     <p id="planos-msg" class="carregando">Carregando planos…</p>
   </div>

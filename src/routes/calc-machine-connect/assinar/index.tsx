@@ -142,6 +142,9 @@ function Assinar() {
           return;
         }
         renderPlanos(new URLSearchParams(location.search).get("plano"));
+        // Já confirmou a ciência da IA paga na página de vendas: chega com a caixa marcada.
+        if (new URLSearchParams(location.search).get("ia") === "1")
+          $<HTMLInputElement>("iaPaga").checked = true;
         // Faixa com o preço real do Connect anual (o mesmo cadastrado nas Assinaturas).
         const anual = planos.find((p) => !ehKitCct(p) && !ehMensal(p));
         const faixa = raiz.querySelector<HTMLElement>("#faixaPreco");
