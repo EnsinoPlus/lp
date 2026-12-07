@@ -41,7 +41,7 @@ const PLANOS: Record<PlanoId, Plano> = {
   "combo-anual": {
     grupo: "Calc Machine Connect + CCT",
     nome: "Connect + CCT · Anual",
-    desc: "Connect + Clube do Cálculo Trabalhista por 12 meses.",
+    desc: "Connect + Clube do Cálculo Trabalhista por 12 meses: pague 10 e use 12.",
     selo: "Mais completo",
     temConnect: true,
     mensal: false,
@@ -70,7 +70,7 @@ const PLANOS: Record<PlanoId, Plano> = {
   "connect-anual": {
     grupo: "Calc Machine Connect",
     nome: "Connect · Anual",
-    desc: "Só o Calc Machine Connect por 12 meses. Disponível somente no anual.",
+    desc: "Só o Calc Machine Connect por 12 meses: pague 10 e use 12. Disponível somente no anual.",
     temConnect: true,
     mensal: false,
     pix: 970,
@@ -217,6 +217,9 @@ function Oferta() {
 
   useEffect(() => {
     trackCmcEvent("PageView", { promo: "oferta" });
+    // ?plano= vem da página do Connect / checkout com o plano já escolhido.
+    const pedido = new URLSearchParams(window.location.search).get("plano");
+    if (pedido && pedido in PLANOS) setPlanoId(pedido as PlanoId);
   }, []);
 
   // Captura parcial: salva assim que houver e-mail válido ou WhatsApp com DDD.

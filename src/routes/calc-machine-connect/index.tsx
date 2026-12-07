@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { WhatsAppFloat } from "@/components/WhatsAppFloat";
 import { trackMetaCustomEvent } from "@/lib/meta-pixel";
 import { trackCmcEvent } from "@/lib/cmc-events";
+import { TABELA_ASSINATURAS, linkOferta, precoConfere } from "@/lib/tabela-precos";
 
 // Página de venda do Calc Machine Connect (conector MCP do Calc Machine para Claude, ChatGPT e Gemini).
 // Conteúdo e estilo copiados da página do gateway (suite.ensinoplus.com.br/calc-machine-connect); o CSS fica isolado em .cmc.
@@ -233,16 +234,24 @@ function CalcMachineConnect() {
                 : "Pagamento único, sem renovação automática.";
               // Destaca a parcela no cartão; o Pix aparece só como valor à vista.
               const max = Number(p.cartao_parcelas_max) || 1;
-              const parcelado = max > 1 && p.prices.card;
-              const pix = p.prices.pix_recorrente ?? p.prices.pix;
+              // Preço fora da tabela vigente: mostra o valor da tabela e vende pela /oferta.
+              const confere = precoConfere(p);
+              const t = TABELA_ASSINATURAS[String(p.id)];
+              const cartao = confere || !t ? p.prices.card : t.card;
+              const nParc = confere || !t ? max : t.parcelas;
+              const parcelado = nParc > 1 && cartao;
+              const pix = confere || !t ? (p.prices.pix_recorrente ?? p.prices.pix) : t.pix;
+              const destino = confere
+                ? `/calc-machine-connect/assinar?plano=${encodeURIComponent(String(p.id))}`
+                : linkOferta(p.id, window.location.search);
               const preco = parcelado
-                ? `<div class="preco">${brl(p.prices.card / max)}<small> em ${max}x</small></div><p style="margin:0 0 6px;font-weight:600">Qualquer cartão</p>`
-                : `<div class="preco">${brl(Math.min(...Object.values(p.prices)))}</div>`;
+                ? `<div class="preco">${brl(cartao / nParc)}<small> em ${nParc}x</small></div><p style="margin:0 0 6px;font-weight:600">Qualquer cartão</p>`
+                : `<div class="preco">${brl(confere || !t ? Math.min(...Object.values(p.prices)) : t.pix)}</div>`;
               const aVista =
                 parcelado && pix
                   ? `<p style="margin:0 0 6px;font-weight:600">À vista no Pix: ${brl(pix)}</p>`
                   : "";
-              return `<div class="plano" style="color:var(--ink)"><h3>${esc(p.label)}</h3>${preco}${aVista}<p style="margin:6px 0 0;color:var(--signal);font-weight:800">🎁 + 2 meses grátis no lançamento</p><p>${p.description ? esc(p.description) + " " : ""}${renova}</p><a class="btn" href="/calc-machine-connect/assinar?plano=${encodeURIComponent(String(p.id))}">Assinar ${esc(p.label.toLowerCase())}</a></div>`;
+              return `<div class="plano" style="color:var(--ink)"><h3>${esc(p.label)}</h3>${preco}${aVista}<p style="margin:6px 0 0;color:var(--signal);font-weight:800">🎁 Plano anual: pague 10 meses e use 12</p><p>${p.description ? esc(p.description) + " " : ""}${confere ? renova : "Pagamento único: Pix à vista ou cartão parcelado, sem renovação automática."}</p><a class="btn" href="${esc(destino)}">Assinar ${esc(p.label.toLowerCase())}</a></div>`;
             })
             .join("");
           forwardUtm(); // botões de plano recém-criados
@@ -259,7 +268,8 @@ function CalcMachineConnect() {
     // Ciência da IA paga: os botões que levam ao checkout só seguem com a caixa marcada.
     const onClickAceite = (ev: Event) => {
       const a = (ev.target as Element | null)?.closest?.("a") as HTMLAnchorElement | null;
-      if (!a || !/\/calc-machine-connect\/assinar/.test(a.getAttribute("href") || "")) return;
+      if (!a || !/\/calc-machine-connect\/assinar|^\/oferta/.test(a.getAttribute("href") || ""))
+        return;
       const caixa = raiz.querySelector<HTMLInputElement>("#iaPagaPagina");
       const aviso = raiz.querySelector<HTMLElement>("#ia-aceite-msg");
       if (!caixa) return;

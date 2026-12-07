@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { recordCmcCheckout, saveCmcPartial } from "@/lib/cmc-checkout-db";
 import { getStoredSignupOrigin, normalizeOriginCode } from "@/lib/signup-origin";
+import { linkOferta, precoConfere } from "@/lib/tabela-precos";
 import { trackCmcEvent } from "@/lib/cmc-events";
 
 // Página de assinatura do Calc Machine Connect (checkout): cópia da página assinaturas.ensinoplus.com.br/assinar.
@@ -134,7 +135,18 @@ function Assinar() {
         if (cancelado) return;
         // Anuais primeiro (o primeiro fica pré-selecionado), depois os mensais (Connect e Connect + CCT).
         // Connect sozinho só é vendido no anual: o "Connect - Mensal" não aparece.
+        // Plano com preço diferente da tabela vigente não é vendido aqui: vai para /oferta.
+        const pedido = new URLSearchParams(location.search).get("plano");
+        const fora = (d.plans || []).filter((p: Plano) => !precoConfere(p));
+        const pedidoFora = fora.find((p: Plano) => String(p.id) === String(pedido));
+        if (pedidoFora) {
+          window.location.replace(linkOferta(pedidoFora.id, location.search));
+          return;
+        }
+        const aviso = raiz.querySelector<HTMLElement>("#avisoOferta");
+        if (aviso && fora.length) aviso.hidden = false;
         planos = [...(d.plans || [])]
+          .filter((p: Plano) => precoConfere(p))
           .filter((p: Plano) => !(ehMensal(p) && !ehKitCct(p)))
           .sort((a: Plano, b: Plano) => Number(ehMensal(a)) - Number(ehMensal(b)));
         if (!planos.length) {
@@ -145,18 +157,6 @@ function Assinar() {
         // Já confirmou a ciência da IA paga na página de vendas: chega com a caixa marcada.
         if (new URLSearchParams(location.search).get("ia") === "1")
           $<HTMLInputElement>("iaPaga").checked = true;
-        // Faixa com o preço real do Connect anual (o mesmo cadastrado nas Assinaturas).
-        const anual = planos.find((p) => !ehKitCct(p) && !ehMensal(p));
-        const faixa = raiz.querySelector<HTMLElement>("#faixaPreco");
-        if (anual && faixa) {
-          const n = Number(anual.cartao_parcelas_max) || 1;
-          const pixAnual = anual.prices.pix_recorrente ?? anual.prices.pix;
-          const partes = [
-            anual.prices.card && n > 1 ? `${n}× ${brl(anual.prices.card / n)}` : "",
-            pixAnual ? `${brl(pixAnual)} à vista` : "",
-          ].filter(Boolean);
-          if (partes.length) faixa.textContent = partes.join(" ou ");
-        }
         // Chegou ao checkout. Dá à campanha um sinal bem mais frequente que a cobrança gerada.
         fbq("track", "InitiateCheckout", {
           value: plano && forma ? Number(plano.prices[forma]) : 0,
@@ -431,10 +431,12 @@ const CSS = String.raw`.asn { --ink:#0F1F1A; --paper:#F3EFE6; --signal:#E8552B; 
 .asn .ia-paga.falta { box-shadow:0 0 0 4px rgba(214,45,32,.35); }
 `;
 
-const HTML = String.raw`<div class="faixa-promo" role="note">🎁 Lançamento: <span id="faixaPreco">10× R$ 99,70 ou R$ 970,00 à vista</span> + 2 MESES GRÁTIS · por tempo limitado</div>
+const HTML = String.raw`<div class="faixa-promo" role="note">🎁 Plano anual: pague 10 meses e use 12</div>
 <main>
   <h1>Assinar Calc Machine Connect</h1>
   <p class="sub">Informe seus dados para assinar. Não precisa de login.</p>
+
+  <p id="avisoOferta" class="card" hidden style="border:2px solid var(--signal)"><strong>Procurando o Connect anual ou o Connect + CCT anual?</strong> Eles estão com o valor atualizado na <a href="/oferta" style="color:var(--signal);font-weight:800">página de planos</a>.</p>
 
   <div id="carregando" class="card">Carregando planos…</div>
 
