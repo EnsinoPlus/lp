@@ -269,7 +269,9 @@ function Assinar() {
       if (!iaPaga.checked) {
         iaPaga.closest("label")?.classList.add("falta");
         iaPaga.closest("label")?.scrollIntoView({ block: "center", behavior: "smooth" });
-        return mostrarErro("Marque que você entendeu que precisa ter uma IA paga para continuar.");
+        return mostrarErro(
+          "Marque que você entendeu que precisa ter uma IA conectada (Muse gratuita ou IA paga) para continuar.",
+        );
       }
       const enviar = $<HTMLButtonElement>("enviar");
       const enviarPix = $<HTMLButtonElement>("enviarPix");
@@ -453,7 +455,7 @@ const HTML = String.raw`<div class="faixa-promo" role="note">🎁 Plano anual: p
     <input id="telefone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(85) 99999-9999">
     <label for="cpf">CPF ou CNPJ</label>
     <input id="cpf" type="text" required inputmode="numeric" autocomplete="off">
-    <label class="ia-paga" for="iaPaga"><input id="iaPaga" type="checkbox"> <span><strong>Entendi que preciso ter uma IA PAGA</strong> (Claude Pro, ChatGPT Plus ou Gemini). A IA <u>não está inclusa</u> no Connect e é contratada à parte, direto com a empresa da IA.</span></label>
+    <label class="ia-paga" for="iaPaga"><input id="iaPaga" type="checkbox"> <span><strong>Entendi que preciso ter uma IA conectada</strong>: a <strong>Muse, da Meta (gratuita)</strong>, ou uma IA paga (Claude Pro, ChatGPT Plus ou Gemini). A IA <u>não está inclusa</u> no Connect.</span></label>
     <button id="enviar" type="submit">Continuar</button>
     <button id="enviarPix" class="sec" type="submit" hidden>Continuar no Pix</button>
     <p id="notaPix" class="nota" hidden>No Pix, a assinatura renova sozinha pelo Pix Automático.</p>

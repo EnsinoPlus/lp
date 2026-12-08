@@ -171,7 +171,7 @@ function PrecoPlano({ p }: { p: Plano }) {
 const INCLUSO = [
   {
     t: "Calc Machine Connect",
-    d: "Cole a sentença na sua IA (Claude, ChatGPT ou Gemini) e receba o cálculo pronto para o PJe-Calc (.PJC).",
+    d: "Cole a sentença na sua IA (Muse da Meta, Claude, ChatGPT ou Gemini) e receba o cálculo pronto para o PJe-Calc (.PJC).",
   },
   {
     t: "CCT: Clube do Cálculo Trabalhista",
@@ -190,7 +190,7 @@ const FAQ = [
   },
   {
     p: "A IA está inclusa no Connect?",
-    r: "Não. Para usar o Calc Machine Connect você precisa ter uma IA paga (Claude Pro, ChatGPT Plus ou Gemini), contratada à parte, direto com a empresa da IA.",
+    r: "Não. Para usar o Calc Machine Connect você precisa ter uma IA conectada. A opção gratuita é a Muse, da Meta, já integrada ao Connect. Se preferir, use uma IA paga (Claude Pro, ChatGPT Plus ou Gemini), contratada à parte.",
   },
   {
     p: "Preciso ter conta na Suite Plus?",
@@ -263,7 +263,9 @@ function Oferta() {
     if (!EMAIL_OK.test(em)) return setErro("Informe o e-mail da sua conta na Suite Plus.");
     if (tel.length < 10) return setErro("Informe seu WhatsApp com DDD.");
     if (plano.temConnect && !iaPaga)
-      return setErro("Marque que você entendeu que precisa ter uma IA paga para continuar.");
+      return setErro(
+        "Marque que você entendeu que precisa ter uma IA conectada (Muse gratuita ou IA paga) para continuar.",
+      );
 
     const valor = forma === "pix" || plano.mensal ? plano.pix : plano.cartao;
     const rotulo = plano.mensal ? "Mensal" : forma === "pix" ? "Pix" : "Cartão";
@@ -334,10 +336,13 @@ function Oferta() {
               </ul>
               <div className="mt-8 max-w-md rounded-xl border-2 border-red-500 bg-red-500/10 p-4">
                 <p className="font-black text-red-300 flex items-center gap-2">
-                  <AlertTriangle className="w-5 h-5" /> Para o Connect, é preciso ter uma IA paga
+                  <AlertTriangle className="w-5 h-5" /> Para o Connect, é preciso ter uma IA
+                  conectada
                 </p>
                 <p className="text-sm text-white/75 mt-1">
-                  Claude Pro, ChatGPT Plus ou Gemini. A IA não está inclusa e é contratada à parte.
+                  <strong className="text-emerald-300">Opção gratuita: Muse, a IA da Meta</strong>,
+                  já integrada. Ou use uma IA paga: Claude Pro, ChatGPT Plus ou Gemini. A IA não
+                  está inclusa no Connect.
                 </p>
               </div>
             </div>
@@ -472,10 +477,10 @@ function Oferta() {
                         />
                         <span className="text-sm">
                           <strong className="text-red-300">
-                            Entendi que preciso ter uma IA PAGA
-                          </strong>{" "}
-                          (Claude Pro, ChatGPT Plus ou Gemini). A IA <u>não está inclusa</u> no
-                          Connect e é contratada à parte, direto com a empresa da IA.
+                            Entendi que preciso ter uma IA conectada
+                          </strong>
+                          : a <strong>Muse, da Meta (gratuita)</strong>, ou uma IA paga (Claude Pro,
+                          ChatGPT Plus ou Gemini). A IA <u>não está inclusa</u> no Connect.
                         </span>
                       </label>
                     )}

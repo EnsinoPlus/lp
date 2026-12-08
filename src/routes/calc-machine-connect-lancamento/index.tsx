@@ -92,7 +92,7 @@ const STEPS = [
   {
     n: "3",
     title: "Conecte a sua IA",
-    desc: "É PRECISO TER UMA IA PAGA (Claude Pro, ChatGPT Plus ou Gemini), contratada à parte. Cole o endereço do servidor na sua IA e entre com a sua conta da Suite.",
+    desc: "É PRECISO TER UMA IA CONECTADA: a Muse, da Meta, é gratuita; ou use uma IA paga (Claude Pro, ChatGPT Plus ou Gemini). Cole o endereço do servidor na sua IA e entre com a sua conta da Suite.",
   },
 ];
 
@@ -132,7 +132,7 @@ const PRATICA = [
 const INFO = [
   {
     title: "O que você precisa",
-    desc: "Uma assinatura, uma conta na Suite com o mesmo e-mail e uma IA PAGA (Claude Pro, ChatGPT Plus ou Gemini), contratada à parte: a IA não está inclusa. Para ver no PJe-Calc, o programa instalado no seu computador.",
+    desc: "Uma assinatura, uma conta na Suite com o mesmo e-mail e uma IA conectada (Muse da Meta, gratuita, ou uma IA paga: Claude Pro, ChatGPT Plus ou Gemini); a IA não está inclusa. Para ver no PJe-Calc, o programa instalado no seu computador.",
   },
   {
     title: "O que você recebe",
@@ -195,7 +195,7 @@ const FAQ = [
   { q: "Quais formas de pagamento?", a: "Pix ou qualquer cartão de crédito (10× no lançamento)." },
   {
     q: "Quais IAs funcionam?",
-    a: "Claude, ChatGPT e Gemini (e qualquer ferramenta que aceite conectores MCP personalizados usando o mesmo endereço).",
+    a: "Muse (Meta, gratuita), Claude, ChatGPT e Gemini (e qualquer ferramenta que aceite conectores MCP personalizados usando o mesmo endereço).",
   },
   {
     q: "Como funciona a garantia?",

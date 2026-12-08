@@ -411,7 +411,7 @@ const HTML = String.raw`
     <div class="hero">
       <div>
         <h1>Seu cálculo trabalhista <em>pronto no PJe-Calc</em>, pela sua IA.</h1>
-        <p>Entregue a sentença ao Claude, ChatGPT ou Gemini e receba o arquivo <strong>.pjc</strong> montado, liquidado e conferido. Sem digitar verba por verba.</p>
+        <p>Entregue a sentença à sua IA (Muse da Meta, Claude, ChatGPT ou Gemini) e receba o arquivo <strong>.pjc</strong> montado, liquidado e conferido. Sem digitar verba por verba.</p>
         <div class="botoes">
           <a class="btn" id="cta-principal" href="/calc-machine-connect/assinar">Assinar agora</a>
           <a class="btn sec" id="btn-teste" href="https://suite.ensinoplus.com.br/?app=assinaturas">Testar grátis por 2 dias</a>
@@ -428,7 +428,7 @@ const HTML = String.raw`
 </header>
 
 <div class="faixa"><div class="wrap"><ul>
-  <li>Funciona no Claude, ChatGPT e Gemini</li>
+  <li>Funciona na Muse (Meta, gratuita), Claude, ChatGPT e Gemini</li>
   <li>Arquivo .pjc pronto para abrir no PJe-Calc</li>
   <li>Seus arquivos ficam salvos na plataforma</li>
   <li>Sem pagar por crédito a cada uso</li>
@@ -467,7 +467,7 @@ const HTML = String.raw`
     <div class="grade">
       <div class="cartao"><div class="num">1</div><h3>Crie sua conta</h3><p>A conta da Suite é grátis e é com ela que você entra no conector. <strong>Use o mesmo e-mail</strong> da assinatura.</p><p style="margin-top:14px"><a class="btn" href="https://suiteplus.ensinoplus.com.br/register" style="padding:10px 18px;font-size:.95rem">Criar conta grátis</a></p></div>
       <div class="cartao"><div class="num">2</div><h3>Assine</h3><p>Assine direto com Pix ou cartão. Dá para assinar só informando o e-mail.</p><p style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="#planos" style="padding:10px 18px;font-size:.95rem">Ver planos</a></p></div>
-      <div class="cartao"><div class="num">3</div><h3>Conecte a sua IA</h3><div style="margin:4px 0 12px;background:#fff0ec;border:2px solid #d62d20;border-radius:10px;padding:12px 14px;color:#b3140a;font-weight:800;font-size:1.05rem;line-height:1.35">⚠ "É PRECISO TER UMA IA PAGA"<span style="display:block;font-weight:600;font-size:.9rem;margin-top:4px">Claude Pro, ChatGPT Plus ou Gemini (Google AI Pro). A IA <u>não está inclusa</u> na assinatura do Connect: ela é contratada à parte, direto com a empresa da IA.</span></div><p>Cole o endereço do servidor no Claude, ChatGPT ou Gemini e entre com a sua conta da Suite. Os vídeos abaixo mostram cada passo.</p><p style="margin-top:14px"><a class="btn" href="#conectar" style="padding:10px 18px;font-size:.95rem">Ver vídeos</a></p><p style="margin-top:10px"><a href="https://suite.ensinoplus.com.br/calc-machine-connect/manual" target="_blank" rel="noopener">Manual com imagens (Claude)</a> · <a href="https://suite.ensinoplus.com.br/calc-machine-connect/manual-chatgpt" target="_blank" rel="noopener">Manual com imagens (ChatGPT)</a> · <a href="https://suite.ensinoplus.com.br/calc-machine-connect/faq" target="_blank" rel="noopener">Perguntas frequentes</a></p></div>
+      <div class="cartao"><div class="num">3</div><h3>Conecte a sua IA</h3><div style="margin:4px 0 12px;background:#fff0ec;border:2px solid #d62d20;border-radius:10px;padding:12px 14px;color:#b3140a;font-weight:800;font-size:1.05rem;line-height:1.35">⚠ "É PRECISO TER UMA IA CONECTADA"<span style="display:block;font-weight:600;font-size:.9rem;margin-top:4px">✅ <strong>Opção gratuita: Muse, a IA da Meta</strong>, já integrada ao Connect. Ou use uma IA paga: Claude Pro, ChatGPT Plus ou Gemini (Google AI Pro). A IA <u>não está inclusa</u> na assinatura do Connect.</span></div><p>Cole o endereço do servidor na Muse, no Claude, no ChatGPT ou no Gemini e entre com a sua conta da Suite. Os vídeos abaixo mostram cada passo.</p><p style="margin-top:14px"><a class="btn" href="#conectar" style="padding:10px 18px;font-size:.95rem">Ver vídeos</a></p><p style="margin-top:10px"><a href="https://suite.ensinoplus.com.br/calc-machine-connect/manual" target="_blank" rel="noopener">Manual com imagens (Claude)</a> · <a href="https://suite.ensinoplus.com.br/calc-machine-connect/manual-chatgpt" target="_blank" rel="noopener">Manual com imagens (ChatGPT)</a> · <a href="https://suite.ensinoplus.com.br/calc-machine-connect/faq" target="_blank" rel="noopener">Perguntas frequentes</a></p></div>
     </div>
   </div>
 </section>
@@ -486,7 +486,7 @@ const HTML = String.raw`
       <div class="cartao"><div class="num">6</div><h3>Atualização depois</h3><p>Mais tarde, peça a atualização do cálculo informando pagamentos e depósitos. O arquivo anterior continua guardado.</p></div>
     </div>
     <div class="grade" style="margin-top:26px">
-      <div class="cartao"><h3>O que você precisa</h3><p>Uma assinatura, uma conta na Suite com o mesmo e-mail e <strong style="color:#b3140a">uma IA paga (Claude Pro, ChatGPT Plus ou Gemini), contratada à parte</strong>. Para ver o cálculo no PJe-Calc, o programa instalado no seu computador.</p></div>
+      <div class="cartao"><h3>O que você precisa</h3><p>Uma assinatura, uma conta na Suite com o mesmo e-mail e <strong style="color:#b3140a">uma IA conectada: a Muse, da Meta, é gratuita; ou uma IA paga (Claude Pro, ChatGPT Plus ou Gemini)</strong>. Para ver o cálculo no PJe-Calc, o programa instalado no seu computador.</p></div>
       <div class="cartao"><h3>O que você recebe</h3><p>O arquivo .pjc do cálculo, o PDF ou HTML da liquidação (quando pedir), arquivos de importação de histórico salarial, cartão de ponto, FGTS e férias, e a conferência da planilha.</p></div>
       <div class="cartao"><h3>Acesso ilimitado</h3><p>Sem crédito por uso: gere quantos .pjc precisar, atualize cálculos, faça conferências e embargos — tudo incluso na assinatura.</p></div>
       <div class="cartao"><h3>O que continua com você</h3><p>A IA não decide no seu lugar: quando a sentença é ambígua ou falta documento, ela pergunta em vez de supor. A revisão final do cálculo é sua, como sempre.</p></div>
@@ -527,7 +527,7 @@ const HTML = String.raw`
     <div class="eyebrow">Planos</div>
     <h2>Escolha como assinar</h2>
     <p class="lead">Pix ou cartão. Nos planos com renovação automática, você não precisa lembrar de pagar de novo.</p>
-    <label id="ia-aceite" for="iaPagaPagina" style="display:flex;gap:12px;align-items:flex-start;margin:22px 0 4px;padding:14px 16px;background:#fff0ec;border:2px solid #d62d20;border-radius:12px;color:#b3140a;line-height:1.4;cursor:pointer;font-size:1rem"><input id="iaPagaPagina" type="checkbox" style="width:22px;height:22px;flex:0 0 22px;margin:2px 0 0;accent-color:#d62d20"> <span><strong>Entendi que preciso ter uma IA PAGA para conectar e usar o Calc Machine Connect</strong> (Claude Pro, ChatGPT Plus ou Gemini). A IA <u>não está inclusa</u> na assinatura e é contratada à parte, direto com a empresa da IA.</span></label>
+    <label id="ia-aceite" for="iaPagaPagina" style="display:flex;gap:12px;align-items:flex-start;margin:22px 0 4px;padding:14px 16px;background:#fff0ec;border:2px solid #d62d20;border-radius:12px;color:#b3140a;line-height:1.4;cursor:pointer;font-size:1rem"><input id="iaPagaPagina" type="checkbox" style="width:22px;height:22px;flex:0 0 22px;margin:2px 0 0;accent-color:#d62d20"> <span><strong>Entendi que preciso ter uma IA conectada para usar o Calc Machine Connect</strong>: a <strong>Muse, da Meta (gratuita)</strong>, ou uma IA paga (Claude Pro, ChatGPT Plus ou Gemini). A IA <u>não está inclusa</u> na assinatura do Connect.</span></label>
     <p id="ia-aceite-msg" role="alert" hidden style="color:#ffb4a8;font-weight:800;margin:6px 0 0">Marque a caixa acima para continuar a assinatura.</p>
     <div id="planos-lista" class="planos"></div>
     <p id="planos-msg" class="carregando">Carregando planos…</p>
@@ -538,7 +538,7 @@ const HTML = String.raw`
   <div class="wrap">
     <div class="eyebrow">Conectores</div>
     <h2>Todos os conectores da Ensino Plus</h2>
-    <p class="lead">Cada conector é um endereço que você cola no Claude, ChatGPT ou Gemini (Configurações → Conectores → Adicionar conector personalizado). Entre com a sua conta da Suite quando a IA pedir.</p>
+    <p class="lead">Cada conector é um endereço que você cola na Muse, no Claude, no ChatGPT ou no Gemini (Configurações → Conectores → Adicionar conector personalizado). Entre com a sua conta da Suite quando a IA pedir.</p>
     <div class="grade">
       <div class="cartao conector"><span class="sel">Disponível</span><h3>Calc Machine Connect</h3><p>Monte cálculos trabalhistas no PJe-Calc pela sua IA: a sentença entra e o arquivo .pjc sai. Inclui contracheques, cartão de ponto, FGTS e ausências. Requer assinatura.</p>
         <div class="end"><code>https://suite.ensinoplus.com.br/mcp-usuario</code><button class="copiar" type="button">Copiar</button></div></div>
@@ -566,7 +566,7 @@ const HTML = String.raw`
     <details class="faq"><summary>Quanto tempo leva?</summary><p>A geração do arquivo leva poucos segundos. O tempo total depende da leitura do processo pela sua IA e das perguntas que ela fizer.</p></details>
     <details class="faq"><summary>Preciso ter conta na Suite?</summary><p>Para assinar, não: basta o e-mail. Para usar o conector na sua IA, você entra com uma conta da Suite. Se ainda não tem, <a href="https://suiteplus.ensinoplus.com.br/register">crie uma gratuitamente</a> com o mesmo e-mail da assinatura.</p></details>
     <details class="faq"><summary>Tem cobrança por crédito a cada cálculo?</summary><p>Não. Com a assinatura ativa, o uso do conector não consome créditos.</p></details>
-    <details class="faq"><summary>Quais IAs funcionam?</summary><p>Claude, ChatGPT e Gemini. Qualquer outra ferramenta que aceite conectores MCP personalizados também pode usar o mesmo endereço.</p></details>
+    <details class="faq"><summary>Quais IAs funcionam?</summary><p>Muse (Meta, gratuita), Claude, ChatGPT e Gemini. Qualquer outra ferramenta que aceite conectores MCP personalizados também pode usar o mesmo endereço.</p></details>
     <details class="faq"><summary>Meus dados ficam protegidos?</summary><p>O texto que você envia passa pelo seu assistente de IA, sem o anonimizador da Suite. Os arquivos gerados ficam na sua conta, e a chave de acesso é pessoal e pode ser revogada a qualquer momento.</p></details>
     <details class="faq"><summary>Posso cancelar?</summary><p>Sim. Nos planos com renovação automática, você pode desligar a renovação quando quiser e continua com acesso até o fim do período pago.</p></details>
     <details class="faq"><summary>O arquivo gerado abre em qual programa?</summary><p>O arquivo .pjc abre no PJe-Calc. O Calc Machine ainda pode importar e liquidar o cálculo por você e entregar o PDF da liquidação.</p></details>
