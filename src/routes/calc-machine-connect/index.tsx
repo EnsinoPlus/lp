@@ -240,35 +240,65 @@ function CalcMachineConnect() {
         if (!d.plans || !d.plans.length) throw new Error("sem planos");
         const lista = raiz.querySelector<HTMLElement>("#planos-lista");
         if (lista) {
-          lista.innerHTML = d.plans
-            .filter((p) => !/mensal/i.test(`${p.label} ${p.name}`))
-            .map((p) => {
-              const rs = p.renovam_sozinhas || [];
-              const renova = rs.length
-                ? `Renova sozinho ${rs.includes("pix_recorrente") && rs.includes("card") ? "no Pix Automático ou cartão" : rs.includes("card") ? "no cartão" : "no Pix Automático"}.`
-                : "Pagamento único, sem renovação automática.";
-              // Destaca a parcela no cartão; o Pix aparece só como valor à vista.
-              const max = Number(p.cartao_parcelas_max) || 1;
-              // Preço fora da tabela vigente: mostra o valor da tabela e vende pela /oferta.
-              const confere = precoConfere(p);
-              const t = TABELA_ASSINATURAS[String(p.id)];
-              const cartao = confere || !t ? p.prices.card : t.card;
-              const nParc = confere || !t ? max : t.parcelas;
-              const parcelado = nParc > 1 && cartao;
-              const pix = confere || !t ? (p.prices.pix_recorrente ?? p.prices.pix) : t.pix;
-              const destino = confere
-                ? `/calc-machine-connect/assinar?plano=${encodeURIComponent(String(p.id))}`
-                : linkOferta(p.id, window.location.search);
-              const preco = parcelado
-                ? `<div class="preco">${brl(cartao / nParc)}<small> em ${nParc}x</small></div><p style="margin:0 0 6px;font-weight:600">Qualquer cartão</p>`
-                : `<div class="preco">${brl(confere || !t ? Math.min(...Object.values(p.prices)) : t.pix)}</div>`;
-              const aVista =
-                parcelado && pix
-                  ? `<p style="margin:0 0 6px;font-weight:600">À vista no Pix: ${brl(pix)}</p>`
-                  : "";
-              return `<div class="plano" style="color:var(--ink)"><h3>${esc(p.label)}</h3>${preco}${aVista}<p style="margin:6px 0 0;color:var(--signal);font-weight:800">🎁 Plano anual: pague 10 meses e use 12</p><p>${p.description ? esc(p.description) + " " : ""}${confere ? renova : "Pagamento único: Pix à vista ou cartão parcelado, sem renovação automática."}</p><a class="btn" href="${esc(destino)}">Assinar ${esc(p.label.toLowerCase())}</a></div>`;
-            })
-            .join("");
+          // Cards fixos, com nome, explicação e checklist de cada plano (tabela de valores vigente).
+          // A API só decide o destino: preço igual à tabela vai para o checkout; senão, /oferta.
+          const CONNECT = [
+            "<strong>Calc Machine Connect</strong>: sua IA monta o cálculo trabalhista",
+            "Arquivo .pjc pronto para abrir no PJe-Calc",
+            "Sem pagar por crédito a cada uso",
+            "Funciona na Muse (Meta, gratuita), Claude, ChatGPT e Gemini",
+            "Seus arquivos ficam salvos na plataforma",
+          ];
+          const CCT = [
+            "<strong>CCT – Clube do Cálculo Trabalhista</strong>: cursos do Prof. Vicelmo",
+            "Certificados dos cursos",
+            "Consulte aulas e favoritas pela sua IA",
+          ];
+          const CARDS = [
+            {
+              id: "10",
+              tag: "Mais completo",
+              titulo: "Connect + CCT · Anual",
+              sub: "O Calc Machine Connect e o Clube do Cálculo Trabalhista juntos, por 12 meses.",
+              itens: [...CONNECT, ...CCT],
+              anual: true,
+              botao: "Assinar Connect + CCT anual",
+            },
+            {
+              id: "7",
+              tag: "Só o Connect",
+              titulo: "Calc Machine Connect · Anual",
+              sub: "Só a ferramenta que monta o cálculo pela sua IA, por 12 meses. Sem os cursos do CCT.",
+              itens: CONNECT,
+              anual: true,
+              botao: "Assinar Connect anual",
+            },
+            {
+              id: "9",
+              tag: "Mensal",
+              titulo: "Connect + CCT · Mensal",
+              sub: "Connect e CCT juntos, pagando mês a mês.",
+              itens: [...CONNECT, ...CCT],
+              anual: false,
+              botao: "Assinar Connect + CCT mensal",
+            },
+          ];
+          lista.innerHTML = CARDS.map((c) => {
+            const t = TABELA_ASSINATURAS[c.id];
+            const api = (d.plans || []).find((p) => String(p.id) === c.id);
+            const destino =
+              api && precoConfere(api)
+                ? `/calc-machine-connect/assinar?plano=${encodeURIComponent(c.id)}`
+                : linkOferta(c.id, window.location.search);
+            const preco = c.anual
+              ? `<div class="preco">${brl(t.card / t.parcelas)}<small> em ${t.parcelas}x</small></div><p class="avista">no cartão, ou ${brl(t.pix)} à vista no Pix</p>`
+              : `<div class="preco">${brl(t.pix)}<small> /mês</small></div><p class="avista">Pix ou cartão, renovação mensal</p>`;
+            const bonus = c.anual
+              ? `<p class="bonus">🎁 Pague 10 meses e use 12</p>`
+              : "";
+            const lis = c.itens.map((i) => `<li>${i}</li>`).join("");
+            return `<div class="plano${c.tag === "Mais completo" ? " destaque" : ""}" style="color:var(--ink)"><span class="tag">${esc(c.tag)}</span><h3>${esc(c.titulo)}</h3><p class="sub">${esc(c.sub)}</p>${preco}${bonus}<ul class="check">${lis}</ul><a class="btn" href="${esc(destino)}">${esc(c.botao)}</a></div>`;
+          }).join("");
           forwardUtm(); // botões de plano recém-criados
         }
         msg.hidden = true;
@@ -399,7 +429,16 @@ const CSS = String.raw`.cmc { --ink:#0F1F1A; --paper:#F3EFE6; --signal:#E8552B; 
 .cmc .plano .preco { font-family: "Space Grotesk", sans-serif; font-size: 2.2rem; font-weight: 700; margin: 12px 0 4px; }
 .cmc .plano .preco small { font-size: .95rem; font-weight: 500; color: var(--muted); }
 .cmc .plano p { color: var(--muted); font-size: .92rem; margin-bottom: 16px; flex: 1; }
-.cmc .plano .btn { text-align: center; }
+.cmc .plano .btn { text-align: center; margin-top: auto; }
+.cmc .plano.destaque { border: 2px solid var(--signal); box-shadow: 0 10px 30px rgba(0,0,0,.18); }
+.cmc .plano .tag { align-self: flex-start; font-size: .72rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; background: #f1f3f2; color: var(--ink); margin-bottom: 10px; }
+.cmc .plano.destaque .tag { background: var(--signal); color: #fff; }
+.cmc .plano p.sub { flex: 0; margin: 6px 0 4px; }
+.cmc .plano p.avista { flex: 0; margin: 0 0 6px; font-weight: 600; color: var(--ink); }
+.cmc .plano p.bonus { flex: 0; margin: 4px 0 8px; color: var(--signal); font-weight: 800; }
+.cmc .plano ul.check { list-style: none; padding: 0; margin: 10px 0 18px; display: grid; gap: 8px; font-size: .9rem; color: var(--ink); }
+.cmc .plano ul.check li { padding-left: 24px; position: relative; line-height: 1.35; }
+.cmc .plano ul.check li::before { content: "✓"; position: absolute; left: 0; top: 0; font-weight: 800; color: var(--signal); }
 .cmc .carregando { color: var(--muted); margin-top: 28px; }
 .cmc .teste { margin-top: 26px; background: #fff3ec; border: 1px solid #f4c3ae; border-radius: 16px; padding: 22px 24px; display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: center; justify-content: space-between; }
 .cmc .teste strong { font-family: "Space Grotesk", sans-serif; font-size: 1.15rem; }
