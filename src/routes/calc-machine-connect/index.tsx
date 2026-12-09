@@ -87,7 +87,8 @@ function CalcMachineConnect() {
       const extra = utm.toString();
       if (!extra) return;
       raiz
-        .querySelectorAll<HTMLAnchorElement>('a[href*="/calc-machine-connect/assinar"]')
+        // Checkout e o "Testar grátis" (cadastro na Suite Plus) levam as UTMs da visita.
+        .querySelectorAll<HTMLAnchorElement>('a[href*="/calc-machine-connect/assinar"], a#btn-teste')
         .forEach((a) => {
           const href = a.getAttribute("href") || "";
           if (/[?&]utm_/i.test(href)) return; // já tem utm, não duplica
@@ -305,7 +306,7 @@ function CalcMachineConnect() {
         // Botão "Testar grátis" é fixo no hero (sem esperar a API, sem layout shift).
       } catch {
         msg.innerHTML =
-          'Veja os planos e valores atuais na página de assinatura.<br><br><a class="btn" href="/calc-machine-connect/assinar">Ver planos e assinar</a>';
+          'Veja os planos e valores atuais na página de assinatura.<br><br><a class="btn" href="/oferta">Ver planos e assinar</a>';
         forwardUtm();
       }
     })();
@@ -423,6 +424,8 @@ const CSS = String.raw`.cmc { --ink:#0F1F1A; --paper:#F3EFE6; --signal:#E8552B; 
 .cmc .painel .passos { list-style: decimal; margin-top: 18px; color: #b7c2bc; padding-left: 20px; font-size: .98rem; }
 .cmc .painel .passos li { margin-bottom: 4px; }
 .cmc .videos-lado { display: grid; grid-template-columns: 1.4fr 1fr; gap: 28px; align-items: start; }
+html:has(.cmc) { scroll-behavior: smooth; }
+.cmc #planos { scroll-margin-top: 70px; }
 .cmc .planos { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px; margin-top: 34px; }
 .cmc .plano { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 26px; display: flex; flex-direction: column; }
 .cmc .plano h3 { font-size: 1.2rem; }
@@ -463,16 +466,15 @@ const HTML = String.raw`
   <div class="wrap">
     <div class="topo">
       <img src="/calc-machine-connect/logo.svg" alt="Calc Machine Connect" style="border-radius:8px">
-      <nav><a class="oculta" href="#recursos">Recursos</a><a class="oculta" href="#conectar">Conectar</a><a class="oculta" href="#conectores">Todos os conectores</a><a href="#planos">Planos</a><a class="oculta" href="https://suiteplus.ensinoplus.com.br/register">Criar conta</a><a class="btn" href="/calc-machine-connect/assinar" style="padding:9px 18px;opacity:1">Assinar</a></nav>
+      <nav><a class="oculta" href="#recursos">Recursos</a><a class="oculta" href="#conectar">Conectar</a><a class="oculta" href="#conectores">Todos os conectores</a><a href="#planos">Planos</a><a class="oculta" href="https://suiteplus.ensinoplus.com.br/register">Criar conta</a><a class="btn" href="#planos" style="padding:9px 18px;opacity:1">Assinar</a></nav>
     </div>
     <div class="hero">
       <div>
         <h1>Seu cálculo trabalhista <em>pronto no PJe-Calc</em>, pela sua IA.</h1>
         <p>Entregue a sentença à sua IA (Muse da Meta, Claude, ChatGPT ou Gemini) e receba o arquivo <strong>.pjc</strong> montado, liquidado e conferido. Sem digitar verba por verba.</p>
         <div class="botoes">
-          <a class="btn" id="cta-principal" href="/calc-machine-connect/assinar">Assinar agora</a>
-          <a class="btn sec" id="btn-teste" href="https://suite.ensinoplus.com.br/?app=assinaturas">Testar grátis por 2 dias</a>
-          <a class="btn sec" href="#planos">Ver planos</a>
+          <a class="btn" id="cta-principal" href="#planos">Assinar agora</a>
+          <a class="btn sec" id="btn-teste" href="https://suiteplus.ensinoplus.com.br/register">Testar grátis por 2 dias</a>
         </div>
         <p class="nota">Assinatura simples, sem créditos por uso. Dá para assinar só com o e-mail. Para usar na sua IA, use a conta da Suite (grátis) com o <strong>mesmo e-mail</strong> da assinatura.</p>
       </div>
@@ -634,7 +636,7 @@ const HTML = String.raw`
   <div class="wrap">
     <img src="/calc-machine-connect/logo.svg" alt="Calc Machine Connect" style="border-radius:8px">
     <p>Um produto <strong>Ensino Plus</strong>. © 2026 Ensino Plus. Todos os direitos reservados.</p>
-    <p style="margin-top:8px"><a href="/calc-machine-connect/assinar">Assinar</a> · <a href="https://suite.ensinoplus.com.br/conectar-ia">Conectar minha IA</a> · <a href="https://suite.ensinoplus.com.br/calc-machine-connect/manual" target="_blank" rel="noopener">Manual (Claude)</a> · <a href="https://suite.ensinoplus.com.br/calc-machine-connect/manual-chatgpt" target="_blank" rel="noopener">Manual (ChatGPT)</a> · <a href="#conectores">Todos os conectores</a> · <a href="https://suiteplus.ensinoplus.com.br/register">Criar conta</a> · <a href="https://wa.me/5585996641461" target="_blank" rel="noopener">Suporte</a></p>
+    <p style="margin-top:8px"><a href="#planos">Assinar</a> · <a href="https://suite.ensinoplus.com.br/conectar-ia">Conectar minha IA</a> · <a href="https://suite.ensinoplus.com.br/calc-machine-connect/manual" target="_blank" rel="noopener">Manual (Claude)</a> · <a href="https://suite.ensinoplus.com.br/calc-machine-connect/manual-chatgpt" target="_blank" rel="noopener">Manual (ChatGPT)</a> · <a href="#conectores">Todos os conectores</a> · <a href="https://suiteplus.ensinoplus.com.br/register">Criar conta</a> · <a href="https://wa.me/5585996641461" target="_blank" rel="noopener">Suporte</a></p>
   </div>
 </footer>
 
