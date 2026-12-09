@@ -50,3 +50,71 @@ export function trackMetaCustomEvent(eventName: string, parameters?: Record<stri
   if (typeof window === "undefined" || !window.fbq) return;
   window.fbq("trackCustom", eventName, parameters);
 }
+
+export type MetaUser = { email?: string; phone?: string; name?: string; externalId?: string };
+type MetaStdEvent =
+  | "PageView"
+  | "ViewContent"
+  | "Lead"
+  | "InitiateCheckout"
+  | "AddPaymentInfo"
+  | "Purchase"
+  | "Contact";
+
+let ultimoUsuario: MetaUser = {};
+
+function fbcDaUrl(): string | undefined {
+  try {
+    const id = new URLSearchParams(window.location.search).get("fbclid");
+    return id ? `fb.1.${Date.now()}.${id}` : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Evento padrão do Meta no navegador (Pixel) E no servidor (Conversions API), com o mesmo
+ * event_id para deduplicação. `user` melhora a correspondência (e-mail/telefone são
+ * enviados ao nosso servidor e só saem de lá com hash SHA-256).
+ */
+export function trackMeta(
+  eventName: MetaStdEvent,
+  customData?: {
+    value?: number;
+    currency?: string;
+    content_name?: string;
+    content_category?: string;
+    content_ids?: string[];
+    content_type?: string;
+  },
+  opts?: { user?: MetaUser; eventId?: string; chargeId?: string },
+): string | undefined {
+  if (typeof window === "undefined") return undefined;
+  const eventId = opts?.eventId || `${eventName.toLowerCase()}_${crypto.randomUUID()}`;
+  if (opts?.user) ultimoUsuario = { ...ultimoUsuario, ...opts.user };
+  try {
+    window.fbq?.("track", eventName, customData ?? {}, { eventID: eventId });
+  } catch {
+    // Pixel bloqueado: o servidor ainda envia.
+  }
+  const user = {
+    ...ultimoUsuario,
+    fbp: getCookie("_fbp"),
+    fbc: getCookie("_fbc") || fbcDaUrl(),
+  };
+  void import("@/lib/meta-capi")
+    .then(({ sendMetaEvent }) =>
+      sendMetaEvent({
+        data: {
+          eventName,
+          eventId,
+          eventSourceUrl: window.location.href.slice(0, 2000),
+          customData,
+          user: Object.fromEntries(Object.entries(user).filter(([, v]) => !!v)),
+          chargeId: opts?.chargeId,
+        },
+      }),
+    )
+    .catch(() => undefined);
+  return eventId;
+}

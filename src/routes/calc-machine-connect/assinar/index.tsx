@@ -4,6 +4,7 @@ import { recordCmcCheckout, saveCmcPartial } from "@/lib/cmc-checkout-db";
 import { getStoredSignupOrigin, normalizeOriginCode } from "@/lib/signup-origin";
 import { linkOferta, precoConfere } from "@/lib/tabela-precos";
 import { trackCmcEvent } from "@/lib/cmc-events";
+import { trackMeta } from "@/lib/meta-pixel";
 
 // Página de assinatura do Calc Machine Connect (checkout): cópia da página assinaturas.ensinoplus.com.br/assinar.
 // Ela fala direto com a API pública do Assinaturas (planos, cobrança por Pix/cartão e acompanhamento do pagamento),
@@ -158,10 +159,12 @@ function Assinar() {
         if (new URLSearchParams(location.search).get("ia") === "1")
           $<HTMLInputElement>("iaPaga").checked = true;
         // Chegou ao checkout. Dá à campanha um sinal bem mais frequente que a cobrança gerada.
-        fbq("track", "InitiateCheckout", {
+        trackMeta("InitiateCheckout", {
           value: plano && forma ? Number(plano.prices[forma]) : 0,
           currency: "BRL",
           content_name: plano?.label || "Calc Machine Connect",
+          content_ids: [String(plano?.id ?? "calc-machine-connect")],
+          content_type: "product",
         });
         trackCmcEvent("InitiateCheckout", { plano: plano?.label || "" });
         ($("linkPlataforma") as HTMLAnchorElement).href = PLATAFORMA_URL;
@@ -171,7 +174,7 @@ function Assinar() {
         if (cancelado) return;
         $("carregando").textContent =
           "Não foi possível carregar os planos. Tente novamente em instantes.";
-        fbq("track", "InitiateCheckout", { currency: "BRL" });
+        trackMeta("InitiateCheckout", { currency: "BRL", content_name: "Calc Machine Connect" });
         trackCmcEvent("InitiateCheckout", { plano: "" });
       }
     })();
@@ -180,6 +183,7 @@ function Assinar() {
     // para termos pelo menos e-mail ou telefone de quem passa pelo checkout.
     let capturaAtiva = true;
     let ultimoParcial = "";
+    let leadEnviado = false;
     let timerParcial: ReturnType<typeof setTimeout> | null = null;
     const salvarParcial = () => {
       if (timerParcial) clearTimeout(timerParcial);
@@ -200,6 +204,19 @@ function Assinar() {
       if (chave === ultimoParcial) return;
       ultimoParcial = chave;
       saveCmcPartial(dados);
+      // Lead (Pixel + servidor) uma vez, quando a pessoa deixa e-mail ou telefone válido.
+      if (!leadEnviado && (contato.email || contato.telefone)) {
+        leadEnviado = true;
+        trackMeta(
+          "Lead",
+          {
+            content_name: plano?.label || "Calc Machine Connect",
+            value: plano && forma ? Number(plano.prices[forma]) : 0,
+            currency: "BRL",
+          },
+          { user: { email: contato.email, phone: contato.telefone, name: contato.nome } },
+        );
+      }
     };
     const agendarParcial = () => {
       if (timerParcial) clearTimeout(timerParcial);
@@ -221,15 +238,17 @@ function Assinar() {
             $("fim").hidden = false;
             // Evento Meta de COMPRA (confirmação do Asaas).
             // Mesmo event_id do envio pelo servidor (cmc-verifica-pagamentos): o Meta não conta duas vezes.
-            fbq(
-              "track",
+            // O servidor confere na API de Assinaturas que a cobrança está paga antes de enviar.
+            trackMeta(
               "Purchase",
               {
                 value: valorCompra,
                 currency: "BRL",
                 content_name: plano?.label || "Calc Machine Connect",
+                content_ids: [String(plano?.id ?? "calc-machine-connect")],
+                content_type: "product",
               },
-              { eventID: `purchase_${chargeId}` },
+              { eventId: `purchase_${chargeId}`, chargeId: chargeId || undefined, user: { email: emailCobranca } },
             );
             fbq("trackCustom", "CompraCalcMachine", {
               plano: plano?.label || "",
@@ -312,11 +331,23 @@ function Assinar() {
         chargeId = d.chargeId;
         valorCompra = Number(d.valor) || (plano && forma ? Number(plano.prices[forma]) : 0);
         // Evento Meta: gerou a cobrança.
-        fbq("track", "AddPaymentInfo", {
-          value: valorCompra,
-          currency: "BRL",
-          content_name: plano.label,
-        });
+        trackMeta(
+          "AddPaymentInfo",
+          {
+            value: valorCompra,
+            currency: "BRL",
+            content_name: plano.label,
+            content_ids: [String(plano.id)],
+            content_type: "product",
+          },
+          {
+            user: {
+              email: emailCobranca,
+              phone: $<HTMLInputElement>("telefone").value,
+              name: $<HTMLInputElement>("nome").value,
+            },
+          },
+        );
         trackCmcEvent("AddPaymentInfo", {
           plano: plano.label,
           valor: String(valorCompra),

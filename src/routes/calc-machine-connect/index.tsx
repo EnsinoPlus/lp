@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { WhatsAppFloat } from "@/components/WhatsAppFloat";
-import { trackMetaCustomEvent } from "@/lib/meta-pixel";
+import { trackMeta, trackMetaCustomEvent } from "@/lib/meta-pixel";
 import { trackCmcEvent } from "@/lib/cmc-events";
 import { TABELA_ASSINATURAS, linkOferta, precoConfere } from "@/lib/tabela-precos";
 
@@ -60,6 +60,20 @@ function CalcMachineConnect() {
     const raiz = document.querySelector(".cmc");
     if (!raiz) return;
     trackCmcEvent("PageView");
+    // Visita à página de vendas: Pixel + Conversions API (mesmo event_id).
+    trackMeta("ViewContent", {
+      content_name: "Calc Machine Connect",
+      content_category: "assinatura",
+      content_ids: ["calc-machine-connect"],
+      content_type: "product",
+      currency: "BRL",
+      value: 970,
+    });
+    // Diagnóstico: ?meta_debug=1 expõe window.__metaStatus() (diz se o token CAPI está configurado).
+    if (new URLSearchParams(location.search).has("meta_debug")) {
+      (window as unknown as { __metaStatus?: () => Promise<unknown> }).__metaStatus = () =>
+        import("@/lib/meta-capi").then((m) => m.metaCapiStatus());
+    }
 
     // Repassa as UTMs (e fbclid/gclid/placement/ad) da URL atual para TODOS os links de checkout,
     // para a origem do lead não se perder ao ir para /assinar.
@@ -144,6 +158,7 @@ function CalcMachineConnect() {
       if (!c) return;
       const [evento, params] = c;
       trackMetaCustomEvent(evento, params);
+      if (evento === "CMC_Whatsapp") trackMeta("Contact", { content_name: "Calc Machine Connect" });
       trackCmcEvent(evento, params);
       if (el.tagName !== "A") return;
       const a = el as HTMLAnchorElement;
@@ -317,7 +332,10 @@ function CalcMachineConnect() {
         href="https://wa.me/5585996641461"
         label="Tirar dúvidas"
         event="CMC_Whatsapp"
-        onClick={() => trackCmcEvent("CMC_Whatsapp", { local: "flutuante" })}
+        onClick={() => {
+          trackCmcEvent("CMC_Whatsapp", { local: "flutuante" });
+          trackMeta("Contact", { content_name: "Calc Machine Connect" });
+        }}
       />
     </>
   );
