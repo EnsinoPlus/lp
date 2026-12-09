@@ -14,6 +14,8 @@ const EVENTOS = [
   "AddPaymentInfo",
   "Purchase",
   "Contact",
+  "CompleteRegistration",
+  "StartTrial",
 ] as const;
 
 const ASSINATURAS = "https://assinaturas.ensinoplus.com.br/api/public/mcp";
@@ -30,6 +32,8 @@ const inputSchema = z.object({
       content_category: z.string().max(100).optional(),
       content_ids: z.array(z.string().max(60)).max(10).optional(),
       content_type: z.string().max(30).optional(),
+      predicted_ltv: z.number().nonnegative().optional(),
+      status: z.string().max(40).optional(),
     })
     .optional(),
   user: z

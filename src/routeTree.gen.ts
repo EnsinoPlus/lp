@@ -38,6 +38,7 @@ import { Route as EbookPjecalc2026ObrigadoAnaliseCreditoRouteImport } from './ro
 import { Route as EbookPjecalc2026ObrigadoAguardandoPagamentoRouteImport } from './routes/ebook-pjecalc-2026/obrigado-aguardando-pagamento'
 import { Route as EbookPjecalc2026ObrigadoRouteImport } from './routes/ebook-pjecalc-2026/obrigado'
 import { Route as CctObrigadoRouteImport } from './routes/cct/obrigado'
+import { Route as CalcMachineConnectTesteIndexRouteImport } from './routes/calc-machine-connect/teste/index'
 import { Route as CalcMachineConnectDashboardIndexRouteImport } from './routes/calc-machine-connect/dashboard/index'
 import { Route as CalcMachineConnectAvaliacaoIndexRouteImport } from './routes/calc-machine-connect/avaliacao/index'
 import { Route as CalcMachineConnectAssinarIndexRouteImport } from './routes/calc-machine-connect/assinar/index'
@@ -198,6 +199,12 @@ const CctObrigadoRoute = CctObrigadoRouteImport.update({
   path: '/cct/obrigado',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CalcMachineConnectTesteIndexRoute =
+  CalcMachineConnectTesteIndexRouteImport.update({
+    id: '/calc-machine-connect/teste/',
+    path: '/calc-machine-connect/teste/',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const CalcMachineConnectDashboardIndexRoute =
   CalcMachineConnectDashboardIndexRouteImport.update({
     id: '/calc-machine-connect/dashboard/',
@@ -256,6 +263,7 @@ export interface FileRoutesByFullPath {
   '/calc-machine-connect/assinar/': typeof CalcMachineConnectAssinarIndexRoute
   '/calc-machine-connect/avaliacao/': typeof CalcMachineConnectAvaliacaoIndexRoute
   '/calc-machine-connect/dashboard/': typeof CalcMachineConnectDashboardIndexRoute
+  '/calc-machine-connect/teste/': typeof CalcMachineConnectTesteIndexRoute
   '/calc-machine-connect/avaliacao/painel/': typeof CalcMachineConnectAvaliacaoPainelIndexRoute
 }
 export interface FileRoutesByTo {
@@ -291,6 +299,7 @@ export interface FileRoutesByTo {
   '/calc-machine-connect/assinar': typeof CalcMachineConnectAssinarIndexRoute
   '/calc-machine-connect/avaliacao': typeof CalcMachineConnectAvaliacaoIndexRoute
   '/calc-machine-connect/dashboard': typeof CalcMachineConnectDashboardIndexRoute
+  '/calc-machine-connect/teste': typeof CalcMachineConnectTesteIndexRoute
   '/calc-machine-connect/avaliacao/painel': typeof CalcMachineConnectAvaliacaoPainelIndexRoute
 }
 export interface FileRoutesById {
@@ -327,6 +336,7 @@ export interface FileRoutesById {
   '/calc-machine-connect/assinar/': typeof CalcMachineConnectAssinarIndexRoute
   '/calc-machine-connect/avaliacao/': typeof CalcMachineConnectAvaliacaoIndexRoute
   '/calc-machine-connect/dashboard/': typeof CalcMachineConnectDashboardIndexRoute
+  '/calc-machine-connect/teste/': typeof CalcMachineConnectTesteIndexRoute
   '/calc-machine-connect/avaliacao/painel/': typeof CalcMachineConnectAvaliacaoPainelIndexRoute
 }
 export interface FileRouteTypes {
@@ -364,6 +374,7 @@ export interface FileRouteTypes {
     | '/calc-machine-connect/assinar/'
     | '/calc-machine-connect/avaliacao/'
     | '/calc-machine-connect/dashboard/'
+    | '/calc-machine-connect/teste/'
     | '/calc-machine-connect/avaliacao/painel/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -399,6 +410,7 @@ export interface FileRouteTypes {
     | '/calc-machine-connect/assinar'
     | '/calc-machine-connect/avaliacao'
     | '/calc-machine-connect/dashboard'
+    | '/calc-machine-connect/teste'
     | '/calc-machine-connect/avaliacao/painel'
   id:
     | '__root__'
@@ -434,6 +446,7 @@ export interface FileRouteTypes {
     | '/calc-machine-connect/assinar/'
     | '/calc-machine-connect/avaliacao/'
     | '/calc-machine-connect/dashboard/'
+    | '/calc-machine-connect/teste/'
     | '/calc-machine-connect/avaliacao/painel/'
   fileRoutesById: FileRoutesById
 }
@@ -470,6 +483,7 @@ export interface RootRouteChildren {
   CalcMachineConnectAssinarIndexRoute: typeof CalcMachineConnectAssinarIndexRoute
   CalcMachineConnectAvaliacaoIndexRoute: typeof CalcMachineConnectAvaliacaoIndexRoute
   CalcMachineConnectDashboardIndexRoute: typeof CalcMachineConnectDashboardIndexRoute
+  CalcMachineConnectTesteIndexRoute: typeof CalcMachineConnectTesteIndexRoute
   CalcMachineConnectAvaliacaoPainelIndexRoute: typeof CalcMachineConnectAvaliacaoPainelIndexRoute
 }
 
@@ -678,6 +692,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CctObrigadoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/calc-machine-connect/teste/': {
+      id: '/calc-machine-connect/teste/'
+      path: '/calc-machine-connect/teste'
+      fullPath: '/calc-machine-connect/teste/'
+      preLoaderRoute: typeof CalcMachineConnectTesteIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/calc-machine-connect/dashboard/': {
       id: '/calc-machine-connect/dashboard/'
       path: '/calc-machine-connect/dashboard'
@@ -745,6 +766,7 @@ const rootRouteChildren: RootRouteChildren = {
   CalcMachineConnectAssinarIndexRoute: CalcMachineConnectAssinarIndexRoute,
   CalcMachineConnectAvaliacaoIndexRoute: CalcMachineConnectAvaliacaoIndexRoute,
   CalcMachineConnectDashboardIndexRoute: CalcMachineConnectDashboardIndexRoute,
+  CalcMachineConnectTesteIndexRoute: CalcMachineConnectTesteIndexRoute,
   CalcMachineConnectAvaliacaoPainelIndexRoute:
     CalcMachineConnectAvaliacaoPainelIndexRoute,
 }

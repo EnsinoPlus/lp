@@ -12,6 +12,7 @@ import {
 import { WhatsAppFloat } from "@/components/WhatsAppFloat";
 import { saveCreditoLead } from "@/lib/cmc-creditos";
 import { trackCmcEvent } from "@/lib/cmc-events";
+import { trackMeta } from "@/lib/meta-pixel";
 
 // Oferta geral Ensino Plus (tabela de valores vigente): Connect + CCT, Connect anual e CCT.
 // Pagamento nos links do Asaas abaixo. A liberação é manual: o lead cai no dashboard
@@ -280,12 +281,17 @@ function Oferta() {
       telefone: tel,
       etapa: "enviou",
     });
-    fbq("track", "Lead", { content_name: pacote, value: valor, currency: "BRL" });
-    fbq("track", "InitiateCheckout", { content_name: pacote, value: valor, currency: "BRL" });
+    // Pixel + Conversions API (mesmo event_id), com e-mail/telefone para a correspondência.
+    const user = { email: em, phone: tel, name: nome.trim() };
+    const dadosMeta = { content_name: pacote, value: valor, currency: "BRL", content_type: "product" };
+    trackMeta("Lead", dadosMeta, { user });
+    trackMeta("InitiateCheckout", dadosMeta, { user });
     trackCmcEvent("OfertaCheckout", { pacote, forma: rotulo });
 
     const url = plano.links[forma];
     setDestino(url);
+    // Dá tempo para o envio ao servidor sair antes de trocar de página.
+    await new Promise((r) => setTimeout(r, 600));
     setEnviando(false);
     window.location.href = url;
   };

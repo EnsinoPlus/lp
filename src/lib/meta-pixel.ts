@@ -59,7 +59,9 @@ type MetaStdEvent =
   | "InitiateCheckout"
   | "AddPaymentInfo"
   | "Purchase"
-  | "Contact";
+  | "Contact"
+  | "CompleteRegistration"
+  | "StartTrial";
 
 let ultimoUsuario: MetaUser = {};
 
@@ -86,6 +88,8 @@ export function trackMeta(
     content_category?: string;
     content_ids?: string[];
     content_type?: string;
+    predicted_ltv?: number;
+    status?: string;
   },
   opts?: { user?: MetaUser; eventId?: string; chargeId?: string },
 ): string | undefined {

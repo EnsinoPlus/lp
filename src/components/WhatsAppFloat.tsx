@@ -1,4 +1,4 @@
-import { trackMetaCustomEvent } from "@/lib/meta-pixel";
+import { trackMeta, trackMetaCustomEvent } from "@/lib/meta-pixel";
 
 const DEFAULT_WHATSAPP =
   import.meta.env.VITE_CCT_WHATSAPP_URL?.trim() || "https://wa.me/5584920002384";
@@ -22,6 +22,8 @@ export function WhatsAppFloat({
       aria-label={label}
       onClick={() => {
         trackMetaCustomEvent(event);
+        // Evento padrão do Meta (Pixel + servidor) para "clicou no WhatsApp".
+        trackMeta("Contact", { content_name: event });
         onClick?.();
       }}
       className="fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-full bg-[#25D366] text-white font-bold shadow-lg hover:brightness-110 transition px-4 py-3 md:px-5 md:py-3.5"

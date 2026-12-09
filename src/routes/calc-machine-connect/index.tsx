@@ -363,10 +363,7 @@ function CalcMachineConnect() {
         href="https://wa.me/5585996641461"
         label="Tirar dúvidas"
         event="CMC_Whatsapp"
-        onClick={() => {
-          trackCmcEvent("CMC_Whatsapp", { local: "flutuante" });
-          trackMeta("Contact", { content_name: "Calc Machine Connect" });
-        }}
+        onClick={() => trackCmcEvent("CMC_Whatsapp", { local: "flutuante" })}
       />
     </>
   );
@@ -474,7 +471,7 @@ const HTML = String.raw`
         <p>Entregue a sentença à sua IA (Muse da Meta, Claude, ChatGPT ou Gemini) e receba o arquivo <strong>.pjc</strong> montado, liquidado e conferido. Sem digitar verba por verba.</p>
         <div class="botoes">
           <a class="btn" id="cta-principal" href="#planos">Assinar agora</a>
-          <a class="btn sec" id="btn-teste" href="https://suiteplus.ensinoplus.com.br/register">Testar grátis por 2 dias</a>
+          <a class="btn sec" id="btn-teste" href="/calc-machine-connect/teste">Testar grátis por 2 dias</a>
         </div>
         <p class="nota">Assinatura simples, sem créditos por uso. Dá para assinar só com o e-mail. Para usar na sua IA, use a conta da Suite (grátis) com o <strong>mesmo e-mail</strong> da assinatura.</p>
       </div>
