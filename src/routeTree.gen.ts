@@ -38,6 +38,7 @@ import { Route as EbookPjecalc2026ObrigadoAnaliseCreditoRouteImport } from './ro
 import { Route as EbookPjecalc2026ObrigadoAguardandoPagamentoRouteImport } from './routes/ebook-pjecalc-2026/obrigado-aguardando-pagamento'
 import { Route as EbookPjecalc2026ObrigadoRouteImport } from './routes/ebook-pjecalc-2026/obrigado'
 import { Route as CctObrigadoRouteImport } from './routes/cct/obrigado'
+import { Route as ApiAsaasWebhookRouteImport } from './routes/api/asaas-webhook'
 import { Route as CalcMachineConnectTesteIndexRouteImport } from './routes/calc-machine-connect/teste/index'
 import { Route as CalcMachineConnectDashboardIndexRouteImport } from './routes/calc-machine-connect/dashboard/index'
 import { Route as CalcMachineConnectAvaliacaoIndexRouteImport } from './routes/calc-machine-connect/avaliacao/index'
@@ -199,6 +200,11 @@ const CctObrigadoRoute = CctObrigadoRouteImport.update({
   path: '/cct/obrigado',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAsaasWebhookRoute = ApiAsaasWebhookRouteImport.update({
+  id: '/api/asaas-webhook',
+  path: '/api/asaas-webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CalcMachineConnectTesteIndexRoute =
   CalcMachineConnectTesteIndexRouteImport.update({
     id: '/calc-machine-connect/teste/',
@@ -232,6 +238,7 @@ const CalcMachineConnectAvaliacaoPainelIndexRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/api/asaas-webhook': typeof ApiAsaasWebhookRoute
   '/cct/obrigado': typeof CctObrigadoRoute
   '/ebook-pjecalc-2026/obrigado': typeof EbookPjecalc2026ObrigadoRoute
   '/ebook-pjecalc-2026/obrigado-aguardando-pagamento': typeof EbookPjecalc2026ObrigadoAguardandoPagamentoRoute
@@ -268,6 +275,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/api/asaas-webhook': typeof ApiAsaasWebhookRoute
   '/cct/obrigado': typeof CctObrigadoRoute
   '/ebook-pjecalc-2026/obrigado': typeof EbookPjecalc2026ObrigadoRoute
   '/ebook-pjecalc-2026/obrigado-aguardando-pagamento': typeof EbookPjecalc2026ObrigadoAguardandoPagamentoRoute
@@ -305,6 +313,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/api/asaas-webhook': typeof ApiAsaasWebhookRoute
   '/cct/obrigado': typeof CctObrigadoRoute
   '/ebook-pjecalc-2026/obrigado': typeof EbookPjecalc2026ObrigadoRoute
   '/ebook-pjecalc-2026/obrigado-aguardando-pagamento': typeof EbookPjecalc2026ObrigadoAguardandoPagamentoRoute
@@ -343,6 +352,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/api/asaas-webhook'
     | '/cct/obrigado'
     | '/ebook-pjecalc-2026/obrigado'
     | '/ebook-pjecalc-2026/obrigado-aguardando-pagamento'
@@ -379,6 +389,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/api/asaas-webhook'
     | '/cct/obrigado'
     | '/ebook-pjecalc-2026/obrigado'
     | '/ebook-pjecalc-2026/obrigado-aguardando-pagamento'
@@ -415,6 +426,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/api/asaas-webhook'
     | '/cct/obrigado'
     | '/ebook-pjecalc-2026/obrigado'
     | '/ebook-pjecalc-2026/obrigado-aguardando-pagamento'
@@ -452,6 +464,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ApiAsaasWebhookRoute: typeof ApiAsaasWebhookRoute
   CctObrigadoRoute: typeof CctObrigadoRoute
   EbookPjecalc2026ObrigadoRoute: typeof EbookPjecalc2026ObrigadoRoute
   EbookPjecalc2026ObrigadoAguardandoPagamentoRoute: typeof EbookPjecalc2026ObrigadoAguardandoPagamentoRoute
@@ -692,6 +705,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CctObrigadoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/asaas-webhook': {
+      id: '/api/asaas-webhook'
+      path: '/api/asaas-webhook'
+      fullPath: '/api/asaas-webhook'
+      preLoaderRoute: typeof ApiAsaasWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/calc-machine-connect/teste/': {
       id: '/calc-machine-connect/teste/'
       path: '/calc-machine-connect/teste'
@@ -732,6 +752,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ApiAsaasWebhookRoute: ApiAsaasWebhookRoute,
   CctObrigadoRoute: CctObrigadoRoute,
   EbookPjecalc2026ObrigadoRoute: EbookPjecalc2026ObrigadoRoute,
   EbookPjecalc2026ObrigadoAguardandoPagamentoRoute:
