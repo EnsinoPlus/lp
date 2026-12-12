@@ -34,6 +34,7 @@ function TesteGratis() {
   const [erro, setErro] = useState("");
   const [enviando, setEnviando] = useState(false);
   const [pronto, setPronto] = useState(false);
+  const [verSenha, setVerSenha] = useState(false);
   const [ativar, setAtivar] = useState(ATIVAR_TESTE_URL);
 
   useEffect(() => {
@@ -109,61 +110,72 @@ function TesteGratis() {
   };
 
   const campo =
-    "w-full rounded-lg border border-[#ddd6c6] bg-white px-4 py-3 text-[#0F1F1A] outline-none focus:border-[#E8552B] focus:ring-2 focus:ring-[#E8552B]/25";
+    "w-full rounded-xl border-[1.5px] border-[#E2DCCD] bg-[#FBFAF6] px-4 py-3 text-[#0F1F1A] outline-none transition focus:border-[#E8552B] focus:bg-white focus:ring-4 focus:ring-[#E8552B]/15";
+  const rotulo = "mb-1.5 block text-sm font-semibold";
 
   return (
-    <div className="min-h-screen bg-[#F3EFE6] text-[#0F1F1A]">
-      <header className="bg-[#0F1F1A] px-4 py-4 text-[#F3EFE6]">
+    <div className="tg min-h-screen bg-[#F3EFE6] text-[#0F1F1A]">
+      <style>{TG_CSS}</style>
+      <header className="bg-[#0F1F1A] px-5 py-4 text-[#F3EFE6]">
         <div className="mx-auto flex max-w-5xl items-center justify-between">
           <a href="/calc-machine-connect" className="font-bold tracking-tight">
             calc machine <span className="text-[#E8552B]">connect</span>
           </a>
-          <a href="/calc-machine-connect#planos" className="text-sm underline opacity-90">
-            Ver planos
-          </a>
+          <span className="text-sm opacity-85">Sem cartão de crédito</span>
         </div>
       </header>
 
-      <main className="mx-auto grid max-w-5xl gap-10 px-4 py-10 md:grid-cols-2 md:py-16">
+      <main className="mx-auto grid max-w-5xl items-start gap-10 px-5 py-10 md:grid-cols-[1fr_440px] md:py-16">
         <section>
-          <p className="mb-2 text-xs font-bold uppercase tracking-[.14em] text-[#E8552B]">
-            Teste grátis por 2 dias
-          </p>
-          <h1 className="text-3xl font-bold leading-tight md:text-4xl">
+          <span className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-sm font-semibold text-[#E8552B] ring-1 ring-[#F1B9A6]">
+            <span className="tg-ponto" aria-hidden="true" /> 2 dias grátis
+          </span>
+          <h1 className="mt-4 text-3xl font-bold leading-tight tracking-tight md:text-[2.6rem]">
             Teste o Calc Machine Connect sem pagar nada.
           </h1>
-          <p className="mt-4 text-lg text-[#5C6B64]">
+          <p className="mt-4 max-w-[52ch] text-lg text-[#5C6B64]">
             Entregue a sentença à sua IA e receba o arquivo .pjc pronto para abrir no PJe-Calc.
           </p>
-          <ul className="mt-6 space-y-3">
+
+          <h2 className="mt-9 text-base font-bold">Como funciona o teste</h2>
+          <ol className="tg-passos mt-4">
             {[
-              "2 dias de acesso completo ao Connect",
-              "Sem cartão de crédito",
-              "Funciona na Muse (Meta, gratuita), Claude, ChatGPT e Gemini",
-              "Arquivo .pjc pronto para o PJe-Calc",
-            ].map((t) => (
-              <li key={t} className="flex gap-3">
-                <span className="font-extrabold text-[#E8552B]">✓</span>
-                <span>{t}</span>
+              ["Crie sua conta", "Leva menos de 1 minuto, aqui ao lado."],
+              ["Ative o teste na Suite", "Um clique libera 2 dias de acesso completo."],
+              ["Envie uma sentença", "Sua IA monta o cálculo e devolve o .pjc."],
+            ].map(([t, d], i) => (
+              <li key={t} className={pronto && i === 0 ? "feito" : ""}>
+                <span className="n">{i + 1}</span>
+                <div>
+                  <strong>{t}</strong>
+                  <p>{d}</p>
+                </div>
               </li>
             ))}
-          </ul>
+          </ol>
+          <p className="mt-6 text-sm text-[#5C6B64]">
+            Funciona na Muse (Meta, gratuita), Claude, ChatGPT e Gemini.
+          </p>
         </section>
 
-        <section className="rounded-2xl border border-[#ddd6c6] bg-white p-6 shadow-sm md:p-8">
+        <section className="rounded-[20px] border border-[#E2DCCD] bg-white p-6 md:p-8">
           {pronto ? (
-            <div>
-              <h2 className="text-2xl font-bold">Conta criada! 🎉</h2>
-              <ol className="mt-4 list-decimal space-y-2 pl-5 text-[#0F1F1A]">
+            <div className="tg-entra text-center">
+              <svg className="tg-ok mx-auto" viewBox="0 0 84 84" aria-hidden="true">
+                <circle cx="42" cy="42" r="38" />
+                <path d="M26 43l11 11 21-23" />
+              </svg>
+              <h2 className="mt-3 text-2xl font-bold">Conta criada</h2>
+              <p className="mt-1 text-[#5C6B64]">Faltam dois passos para usar.</p>
+              <ol className="mt-5 list-decimal space-y-2 pl-5 text-left">
                 <li>
                   Confirme seu e-mail pelo link que enviamos para <strong>{email.trim().toLowerCase()}</strong>.
                 </li>
-                <li>Entre na Suite com esse e-mail e a senha que você criou.</li>
-                <li>Ative o teste grátis do Calc Machine Connect.</li>
+                <li>Entre na Suite com esse e-mail e a senha que você criou, e ative o teste.</li>
               </ol>
               <a
                 href={ativar}
-                className="mt-6 block rounded-xl bg-[#E8552B] px-5 py-4 text-center font-bold text-white hover:opacity-90"
+                className="tg-botao mt-6 block rounded-xl bg-[#E8552B] px-5 py-4 text-center font-bold text-white"
               >
                 Ativar meu teste grátis
               </a>
@@ -172,22 +184,27 @@ function TesteGratis() {
             <form onSubmit={enviar} noValidate className="space-y-4">
               <h2 className="text-xl font-bold">Crie sua conta grátis</h2>
               <div>
-                <label className="mb-1 block text-sm font-semibold" htmlFor="t-nome">Nome completo</label>
+                <label className={rotulo} htmlFor="t-nome">Nome completo</label>
                 <input id="t-nome" className={campo} value={nome} onChange={(e) => setNome(e.target.value)} autoComplete="name" />
               </div>
               <div>
-                <label className="mb-1 block text-sm font-semibold" htmlFor="t-email">E-mail</label>
+                <label className={rotulo} htmlFor="t-email">E-mail</label>
                 <input id="t-email" type="email" className={campo} value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
               </div>
               <div>
-                <label className="mb-1 block text-sm font-semibold" htmlFor="t-tel">WhatsApp com DDD</label>
-                <input id="t-tel" type="tel" className={campo} value={telefone} onChange={(e) => setTelefone(e.target.value)} autoComplete="tel" placeholder="(85) 99999-9999" />
+                <label className={rotulo} htmlFor="t-tel">WhatsApp <span className="font-normal text-[#5C6B64]">com DDD</span></label>
+                <input id="t-tel" type="tel" inputMode="tel" className={campo} value={telefone} onChange={(e) => setTelefone(e.target.value)} autoComplete="tel" placeholder="(85) 99999-9999" />
               </div>
               <div>
-                <label className="mb-1 block text-sm font-semibold" htmlFor="t-senha">Crie uma senha</label>
-                <input id="t-senha" type="password" className={campo} value={senha} onChange={(e) => setSenha(e.target.value)} autoComplete="new-password" placeholder="Mínimo 6 caracteres" />
+                <label className={rotulo} htmlFor="t-senha">Crie uma senha</label>
+                <div className="relative">
+                  <input id="t-senha" type={verSenha ? "text" : "password"} className={`${campo} pr-20`} value={senha} onChange={(e) => setSenha(e.target.value)} autoComplete="new-password" placeholder="Mínimo 6 caracteres" />
+                  <button type="button" onClick={() => setVerSenha((v) => !v)} className="absolute inset-y-0 right-2 my-auto h-9 rounded-lg px-3 text-sm font-semibold text-[#5C6B64] hover:text-[#0F1F1A]" aria-pressed={verSenha}>
+                    {verSenha ? "Ocultar" : "Mostrar"}
+                  </button>
+                </div>
               </div>
-              {erro ? <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{erro}</p> : null}
+              {erro ? <p className="tg-entra rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{erro}</p> : null}
               {/já tem conta/.test(erro) ? (
                 <a href={ativar} className="block text-center text-sm font-semibold text-[#E8552B] underline">
                   Entrar na Suite e ativar o teste
@@ -196,9 +213,10 @@ function TesteGratis() {
               <button
                 type="submit"
                 disabled={enviando}
-                className="w-full rounded-xl bg-[#E8552B] px-5 py-4 font-bold text-white hover:opacity-90 disabled:opacity-60"
+                className="tg-botao flex w-full items-center justify-center gap-2 rounded-xl bg-[#E8552B] px-5 py-4 font-bold text-white disabled:opacity-70"
               >
-                {enviando ? "Criando sua conta..." : "Começar meu teste grátis"}
+                {enviando ? <span className="tg-gira" aria-hidden="true" /> : null}
+                {enviando ? "Criando sua conta…" : "Começar meu teste grátis"}
               </button>
               <p className="text-center text-xs text-[#5C6B64]">
                 Mesma conta da Suite Plus. Use o mesmo e-mail se depois for assinar.
@@ -210,3 +228,27 @@ function TesteGratis() {
     </div>
   );
 }
+
+const TG_CSS = `
+.tg-ponto { width:8px; height:8px; border-radius:50%; background:#E8552B; animation:tgPulso 1.6s infinite; }
+@keyframes tgPulso { 0% { box-shadow:0 0 0 0 rgba(232,85,43,.5) } 70% { box-shadow:0 0 0 9px rgba(232,85,43,0) } 100% { box-shadow:0 0 0 0 rgba(232,85,43,0) } }
+.tg-passos { list-style:none; margin:16px 0 0; padding:0; position:relative; }
+.tg-passos li:not(:last-child)::before { content:""; position:absolute; left:15px; top:32px; bottom:0; width:2px; background:#E2DCCD; }
+.tg-passos li { position:relative; display:flex; gap:14px; padding:0 0 18px; }
+.tg-passos .n { position:relative; z-index:1; width:32px; height:32px; flex:0 0 32px; border-radius:50%; display:grid; place-items:center; background:#fff; border:2px solid #E2DCCD; font-weight:700; font-size:.85rem; transition:background .4s, border-color .4s, color .4s; }
+.tg-passos li:first-child .n { border-color:#E8552B; color:#E8552B; }
+.tg-passos li.feito .n { background:#E8552B; color:#fff; }
+.tg-passos p { margin:2px 0 0; color:#5C6B64; font-size:.94rem; }
+.tg-botao { box-shadow:0 10px 24px -12px rgba(232,85,43,.8); transition:transform .15s; }
+.tg-botao:hover { transform:translateY(-1px); }
+.tg-botao:active { transform:translateY(1px); }
+.tg-gira { width:18px; height:18px; border-radius:50%; border:2.5px solid rgba(255,255,255,.45); border-top-color:#fff; animation:tgGira .7s linear infinite; }
+@keyframes tgGira { to { transform:rotate(360deg) } }
+.tg-entra { animation:tgEntra .45s cubic-bezier(.2,.8,.2,1); }
+@keyframes tgEntra { from { opacity:0; transform:translateY(8px) } to { opacity:1; transform:none } }
+.tg-ok { width:76px; height:76px; }
+.tg-ok circle { stroke:#1B7A46; stroke-width:4; fill:none; stroke-dasharray:240; stroke-dashoffset:240; animation:tgTraco .7s ease-out forwards; }
+.tg-ok path { stroke:#1B7A46; stroke-width:5; fill:none; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:60; stroke-dashoffset:60; animation:tgTraco .45s .55s ease-out forwards; }
+@keyframes tgTraco { to { stroke-dashoffset:0 } }
+@media (prefers-reduced-motion: reduce) { .tg *, .tg *::before { animation:none !important; transition:none !important; } .tg-ok circle, .tg-ok path { stroke-dashoffset:0; } }
+`;

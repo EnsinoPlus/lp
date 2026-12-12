@@ -2,7 +2,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import {
   AlertTriangle,
-  BadgeCheck,
   CheckCircle2,
   CreditCard,
   QrCode,
@@ -299,7 +298,8 @@ function Oferta() {
   let grupoAnterior = "";
 
   return (
-    <div className="min-h-screen bg-[#0F1F1A] text-white">
+    <div className="of min-h-screen bg-[#0F1F1A] text-white">
+      <style>{OF_CSS}</style>
       <WhatsAppFloat
         href={`https://wa.me/${WHATSAPP}?text=${encodeURIComponent("Olá! Tenho uma dúvida sobre os planos do Connect e do CCT.")}`}
         label="Tirar dúvidas"
@@ -318,7 +318,7 @@ function Oferta() {
         <div className="container mx-auto px-4 py-10 md:py-14 relative">
           <div className="max-w-6xl mx-auto grid lg:grid-cols-2 gap-10 items-start">
             <div>
-              <p className="text-[#ff8a5c] font-bold uppercase tracking-wider text-sm mb-3">
+              <p className="text-[#ff8a5c] font-bold text-sm mb-3">
                 Ensino Plus
               </p>
               <h1 className="text-4xl md:text-5xl font-black leading-[1.05] mb-4">
@@ -356,8 +356,11 @@ function Oferta() {
             <div className="lg:sticky lg:top-6">
               <div className="bg-white/5 border-2 border-[#E8552B]/60 rounded-2xl p-6 md:p-7 shadow-2xl">
                 {destino ? (
-                  <div className="text-center py-6">
-                    <BadgeCheck className="w-12 h-12 mx-auto mb-3" />
+                  <div className="of-entra text-center py-6">
+                    <svg className="of-ok mx-auto mb-3" viewBox="0 0 84 84" aria-hidden="true">
+                      <circle cx="42" cy="42" r="38" />
+                      <path d="M26 43l11 11 21-23" />
+                    </svg>
                     <h2 className="text-2xl font-black mb-2">Dados recebidos!</h2>
                     <p className="text-white/70 mb-5">Falta só concluir o pagamento.</p>
                     <a
@@ -369,7 +372,7 @@ function Oferta() {
                   </div>
                 ) : (
                   <form onSubmit={(e) => e.preventDefault()} noValidate>
-                    <h2 className="text-xl font-black mb-3">1. Escolha seu plano</h2>
+                    <h2 className="text-xl font-black mb-3 flex items-center gap-2.5"><span className="of-n">1</span>Escolha seu plano</h2>
                     <div
                       role="radiogroup"
                       aria-label="Escolha seu plano"
@@ -383,25 +386,25 @@ function Oferta() {
                         return (
                           <div key={id}>
                             {titulo && (
-                              <p className="text-xs font-bold uppercase tracking-wider text-white/50 mt-4 mb-2">
+                              <p className="text-sm font-semibold text-white/55 mt-4 mb-2">
                                 {titulo}
                               </p>
                             )}
                             <label
-                              className={`relative flex flex-wrap sm:flex-nowrap items-center gap-x-3 gap-y-1 rounded-xl border-2 px-4 py-3 cursor-pointer transition ${ativo ? "border-[#E8552B] bg-[#E8552B]/15" : "border-white/15 hover:border-white/35"}`}
+                              className={`of-plano relative flex flex-wrap sm:flex-nowrap items-center gap-x-3 gap-y-1 rounded-xl border-2 px-4 py-3 cursor-pointer ${ativo ? "ativo border-[#E8552B] bg-[#E8552B]/15" : "border-white/15 hover:border-white/35"}`}
                             >
                               <input
                                 type="radio"
                                 name="plano"
                                 checked={ativo}
                                 onChange={() => setPlanoId(id)}
-                                className="accent-[#E8552B] w-5 h-5 shrink-0"
+                                className="of-radio shrink-0"
                               />
                               <span className="flex-1 min-w-0">
                                 <span className="font-black block leading-tight">{pl.nome}</span>
                                 <span className="text-xs text-white/60 block">{pl.desc}</span>
                                 {pl.selo && (
-                                  <span className="inline-block mt-1 bg-[#E8552B] rounded-full px-2 py-0.5 text-[10px] font-black uppercase">
+                                  <span className="inline-block mt-1 bg-[#E8552B] rounded-full px-2 py-0.5 text-[11px] font-bold">
                                     {pl.selo}
                                   </span>
                                 )}
@@ -413,7 +416,7 @@ function Oferta() {
                       })}
                     </div>
 
-                    <h2 className="text-xl font-black mb-3">2. Seus dados</h2>
+                    <h2 className="text-xl font-black mb-3 mt-2 flex items-center gap-2.5"><span className="of-n">2</span>Seus dados</h2>
                     <div className="space-y-3">
                       <div>
                         <label htmlFor="of-nome" className="block text-sm font-bold mb-1">
@@ -492,7 +495,7 @@ function Oferta() {
                     )}
 
                     {erro && (
-                      <p role="alert" className="text-red-300 font-bold text-sm mt-3">
+                      <p role="alert" key={erro} className="of-treme text-red-300 font-bold text-sm mt-3">
                         {erro}
                       </p>
                     )}
@@ -504,7 +507,7 @@ function Oferta() {
                         onClick={() => void pagar("pix")}
                         className="mt-5 w-full flex items-center justify-center gap-2 rounded-xl bg-[#E8552B] hover:brightness-110 disabled:opacity-60 font-black uppercase py-4 px-3 transition"
                       >
-                        <RefreshCw className="w-5 h-5" /> Assinar por {brl(plano.pix)}/mês
+                        {enviando ? <span className="of-gira" aria-hidden="true" /> : <RefreshCw className="w-5 h-5" />} Assinar por {brl(plano.pix)}/mês
                       </button>
                     ) : (
                       <div className="grid sm:grid-cols-2 gap-3 mt-5">
@@ -514,7 +517,7 @@ function Oferta() {
                           onClick={() => void pagar("pix")}
                           className="flex items-center justify-center gap-2 rounded-xl bg-[#E8552B] hover:brightness-110 disabled:opacity-60 font-black uppercase py-4 px-3 transition text-sm"
                         >
-                          <QrCode className="w-5 h-5" /> Pix {brl(plano.pix)}
+                          {enviando ? <span className="of-gira" aria-hidden="true" /> : <QrCode className="w-5 h-5" />} Pix {brl(plano.pix)}
                         </button>
                         <button
                           type="button"
@@ -600,3 +603,27 @@ function Oferta() {
     </div>
   );
 }
+
+const OF_CSS = `
+.of .of-n { width:26px; height:26px; flex:0 0 26px; border-radius:50%; background:#E8552B; color:#fff; display:grid; place-items:center; font-size:.8rem; font-weight:800; }
+.of .of-plano { transition:border-color .25s, background-color .25s, transform .25s, box-shadow .25s; }
+.of .of-plano.ativo { transform:translateY(-1px); box-shadow:0 12px 28px -16px rgba(232,85,43,.9); }
+.of .of-radio { appearance:none; width:22px; height:22px; margin:0; border-radius:50%; border:2px solid rgba(255,255,255,.4); display:grid; place-items:center; transition:border-color .2s; }
+.of .of-radio::after { content:""; width:10px; height:10px; border-radius:50%; background:#E8552B; transform:scale(0); transition:transform .25s cubic-bezier(.3,1.6,.5,1); }
+.of .of-radio:checked { border-color:#E8552B; }
+.of .of-radio:checked::after { transform:scale(1); }
+.of .of-radio:focus-visible { outline:3px solid rgba(232,85,43,.5); outline-offset:3px; }
+.of button:not(:disabled):active { transform:translateY(1px); }
+.of .of-gira { width:18px; height:18px; border-radius:50%; border:2.5px solid rgba(255,255,255,.4); border-top-color:#fff; animation:ofGira .7s linear infinite; }
+@keyframes ofGira { to { transform:rotate(360deg) } }
+.of .of-treme { animation:ofTreme .35s; }
+@keyframes ofTreme { 25% { transform:translateX(-4px) } 75% { transform:translateX(4px) } }
+.of .of-entra { animation:ofEntra .45s cubic-bezier(.2,.8,.2,1); }
+@keyframes ofEntra { from { opacity:0; transform:translateY(8px) } to { opacity:1; transform:none } }
+.of .of-ok { width:72px; height:72px; }
+.of .of-ok circle { stroke:#6EE7A8; stroke-width:4; fill:none; stroke-dasharray:240; stroke-dashoffset:240; animation:ofTraco .7s ease-out forwards; }
+.of .of-ok path { stroke:#6EE7A8; stroke-width:5; fill:none; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:60; stroke-dashoffset:60; animation:ofTraco .45s .55s ease-out forwards; }
+@keyframes ofTraco { to { stroke-dashoffset:0 } }
+.of details[open] > :not(summary) { animation:ofEntra .35s cubic-bezier(.2,.8,.2,1); }
+@media (prefers-reduced-motion: reduce) { .of *, .of *::after { animation:none !important; transition:none !important; } .of .of-ok circle, .of .of-ok path { stroke-dashoffset:0; } }
+`;
