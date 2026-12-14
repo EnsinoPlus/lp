@@ -89,3 +89,33 @@ export function saveCctLead(d: {
     // best-effort
   }
 }
+
+// ----------------- Acompanhamento de vendas (compartilhado entre quem usa o painel) -----------------
+
+export type VendaStatus = "novo" | "chamei" | "respondeu" | "comprou" | "sem_interesse";
+export type VendaAcompanhamento = { chave: string; status: VendaStatus; nota: string | null; por: string | null; updated_at: string };
+
+export async function listAcompanhamento(email: string, senha: string): Promise<VendaAcompanhamento[] | null> {
+  const resp = await fetch(`${LEADS_URL}/rest/v1/rpc/vendas_acompanhamento_list`, {
+    method: "POST",
+    headers: headers(),
+    body: JSON.stringify({ p_email: email, p_senha: senha }),
+  });
+  if (!resp.ok) return null;
+  return (await resp.json()) as VendaAcompanhamento[];
+}
+
+export async function setAcompanhamento(
+  email: string,
+  senha: string,
+  chave: string,
+  status: VendaStatus,
+  nota?: string | null,
+): Promise<boolean> {
+  const resp = await fetch(`${LEADS_URL}/rest/v1/rpc/vendas_acompanhamento_set`, {
+    method: "POST",
+    headers: headers(),
+    body: JSON.stringify({ p_email: email, p_senha: senha, p_chave: chave, p_status: status, p_nota: nota ?? null }),
+  });
+  return resp.ok;
+}

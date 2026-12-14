@@ -14,6 +14,7 @@ import { CmcCreditosLeads } from "@/components/CmcCreditosLeads";
 import { BlackWeekPainel } from "@/components/BlackWeekPainel";
 import { LeadsCentralLista } from "@/components/LeadsCentral";
 import { AfiliadosPainel } from "@/components/AfiliadosPainel";
+import { VendasPainel } from "@/components/VendasPainel";
 import { fetchLeadsCentral, type LeadCentral } from "@/lib/leads-central";
 import { listCreditos, type CreditoLead } from "@/lib/cmc-creditos";
 
@@ -33,7 +34,7 @@ const C = {
 };
 
 type Periodo = "hoje" | "7d" | "30d" | "tudo";
-type Aba = "todos" | "afiliados" | "blackweek" | "geral" | "recuperacao" | "creditos" | "contatos" | "leads" | "avaliacoes";
+type Aba = "vendas" | "todos" | "afiliados" | "blackweek" | "geral" | "recuperacao" | "creditos" | "contatos" | "leads" | "avaliacoes";
 
 const NOME_EVENTO: Record<string, string> = {
   PageView: "Visita na página",
@@ -219,7 +220,7 @@ export function DashboardCentral() {
   const [senha, setSenha] = useState("");
   const [logado, setLogado] = useState(false);
   const [periodo, setPeriodo] = useState<Periodo>("tudo");
-  const [aba, setAba] = useState<Aba>("todos");
+  const [aba, setAba] = useState<Aba>("vendas");
   const [dados, setDados] = useState<CmcDashboard | null>(null);
   const [avaliacoes, setAvaliacoes] = useState<AvaliacaoRow[]>([]);
   const [carregando, setCarregando] = useState(false);
@@ -386,6 +387,7 @@ export function DashboardCentral() {
   const pessoasCentral = new Set(central.map((c, i) => c.email?.trim().toLowerCase() || c.telefone?.replace(/\D/g, "") || `s${i}`)).size;
   const paraLiberar = creditos.filter((c) => c.status === "pago").length;
   const abas: { id: Aba; txt: string }[] = [
+    { id: "vendas", txt: "Vendas: quem chamar" },
     { id: "todos", txt: `Todos os leads (${pessoasCentral})` },
     { id: "afiliados", txt: `Afiliados (${new Set(central.filter((c) => (c.utm_source || "").toLowerCase() === "afiliado").map((c) => (c.utm_medium || "").trim())).size})` },
     { id: "blackweek", txt: `Ofertas (${creditos.filter((c) => c.promo === "black-week" && !c.email?.endsWith(".invalid")).length})` },
@@ -528,6 +530,8 @@ export function DashboardCentral() {
             />
           </div>
         )}
+
+        {aba === "vendas" && <VendasPainel rows={central} email={email} senha={senha} />}
 
         {aba === "todos" && <LeadsCentralLista rows={central} />}
 
