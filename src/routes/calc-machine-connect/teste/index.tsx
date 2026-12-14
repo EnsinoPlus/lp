@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { signupSuitePlus } from "@/lib/suiteplus-signup";
 import { isSupabaseConfigured } from "@/lib/supabase";
 import { trackMeta } from "@/lib/meta-pixel";
@@ -52,6 +52,32 @@ function TesteGratis() {
       if (/^utm_/i.test(k) || k === "fbclid" || k === "gclid") utm.set(k, v);
     });
     if (utm.toString()) setAtivar(`${ATIVAR_TESTE_URL}&${utm.toString()}`);
+  }, []);
+
+  // Salva o contato enquanto a pessoa digita (a senha nunca vai junto), para não perder
+  // quem desiste antes de clicar. Também salva ao sair da página.
+  const ultimoSalvo = useRef("");
+  const salvarRascunho = useRef(() => {});
+  salvarRascunho.current = () => {
+    if (pronto) return;
+    const em = email.trim().toLowerCase();
+    const tel = telefone.replace(/\D/g, "");
+    const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em);
+    if (!emailOk && tel.length < 10) return;
+    const dados = { nome: nome.trim(), email: emailOk ? em : undefined, telefone: tel.length >= 10 ? tel : undefined };
+    const chave = JSON.stringify(dados);
+    if (chave === ultimoSalvo.current) return;
+    ultimoSalvo.current = chave;
+    saveCmcPartial({ form: "checkout", ...dados, planoLabel: "Teste grátis 2 dias", dados: { tipo: "teste-gratis" } });
+  };
+  useEffect(() => {
+    const t = setTimeout(() => salvarRascunho.current(), 900);
+    return () => clearTimeout(t);
+  }, [nome, email, telefone]);
+  useEffect(() => {
+    const aoSair = () => salvarRascunho.current();
+    window.addEventListener("pagehide", aoSair);
+    return () => window.removeEventListener("pagehide", aoSair);
   }, []);
 
   const enviar = async (e: React.FormEvent) => {
