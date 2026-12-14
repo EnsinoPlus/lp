@@ -255,50 +255,40 @@ function CalcMachineConnect() {
             "Certificados dos cursos",
             "Consulte aulas e favoritas pela sua IA",
           ];
+          // Dois cartões: o produto. O período (anual por padrão, ou mensal) se escolhe no checkout.
           const CARDS = [
             {
-              id: "10",
+              produto: "combo",
               tag: "Mais completo",
-              titulo: "Connect + CCT · Anual",
-              sub: "O Calc Machine Connect e o Clube do Cálculo Trabalhista juntos, por 12 meses.",
+              titulo: "Connect + CCT",
+              sub: "O Calc Machine Connect e o Clube do Cálculo Trabalhista juntos.",
               itens: [...CONNECT, ...CCT],
-              anual: true,
-              botao: "Assinar Connect + CCT anual",
+              anual: TABELA_ASSINATURAS["10"],
+              mensal: TABELA_ASSINATURAS["9"],
+              botao: "Assinar Connect + CCT",
             },
             {
-              id: "7",
+              produto: "connect",
               tag: "Só o Connect",
-              titulo: "Calc Machine Connect · Anual",
-              sub: "Só a ferramenta que monta o cálculo pela sua IA, por 12 meses. Sem os cursos do CCT.",
+              titulo: "Calc Machine Connect",
+              sub: "Só a ferramenta que monta o cálculo pela sua IA. Sem os cursos do CCT.",
               itens: CONNECT,
-              anual: true,
-              botao: "Assinar Connect anual",
-            },
-            {
-              id: "9",
-              tag: "Mensal",
-              titulo: "Connect + CCT · Mensal",
-              sub: "Connect e CCT juntos, pagando mês a mês.",
-              itens: [...CONNECT, ...CCT],
-              anual: false,
-              botao: "Assinar Connect + CCT mensal",
+              anual: TABELA_ASSINATURAS["7"],
+              mensal: null,
+              botao: "Assinar o Connect",
             },
           ];
           lista.innerHTML = CARDS.map((c) => {
-            const t = TABELA_ASSINATURAS[c.id];
-            const api = (d.plans || []).find((p) => String(p.id) === c.id);
-            const destino =
-              api && precoConfere(api)
-                ? `/calc-machine-connect/assinar?plano=${encodeURIComponent(c.id)}`
-                : linkOferta(c.id, window.location.search);
-            const preco = c.anual
-              ? `<div class="preco">${brl(t.card / t.parcelas)}<small> em ${t.parcelas}x</small></div><p class="avista">no cartão, ou ${brl(t.pix)} à vista no Pix</p>`
-              : `<div class="preco">${brl(t.pix)}<small> /mês</small></div><p class="avista">Pix ou cartão, renovação mensal</p>`;
-            const bonus = c.anual
-              ? `<p class="bonus">🎁 Pague 10 meses e use 12</p>`
-              : "";
+            const q = new URLSearchParams(window.location.search);
+            q.delete("plano");
+            q.set("produto", c.produto);
+            const destino = `/oferta?${q.toString()}`;
+            const t = c.anual;
+            const periodo = c.mensal
+              ? `<p class="periodos">Anual ou mensal: você escolhe no próximo passo. No mensal, ${brl(c.mensal.pix)}/mês.</p>`
+              : `<p class="periodos">Somente no plano anual.</p>`;
             const lis = c.itens.map((i) => `<li>${i}</li>`).join("");
-            return `<div class="plano${c.tag === "Mais completo" ? " destaque" : ""}" style="color:var(--ink)"><span class="tag">${esc(c.tag)}</span><h3>${esc(c.titulo)}</h3><p class="sub">${esc(c.sub)}</p>${preco}${bonus}<ul class="check">${lis}</ul><a class="btn" href="${esc(destino)}">${esc(c.botao)}</a></div>`;
+            return `<div class="plano${c.tag === "Mais completo" ? " destaque" : ""}" style="color:var(--ink)"><span class="tag">${esc(c.tag)}</span><h3>${esc(c.titulo)}</h3><p class="sub">${esc(c.sub)}</p><div class="preco">${brl(t.card / t.parcelas)}<small> em ${t.parcelas}x no anual</small></div><p class="avista">ou ${brl(t.pix)} à vista no Pix</p><p class="bonus">🎁 Pague 10 meses e use 12</p>${periodo}<ul class="check">${lis}</ul><a class="btn" href="${esc(destino)}">${esc(c.botao)}</a></div>`;
           }).join("");
           forwardUtm(); // botões de plano recém-criados
         }
@@ -423,7 +413,8 @@ const CSS = String.raw`.cmc { --ink:#0F1F1A; --paper:#F3EFE6; --signal:#E8552B; 
 .cmc .videos-lado { display: grid; grid-template-columns: 1.4fr 1fr; gap: 28px; align-items: start; }
 html:has(.cmc) { scroll-behavior: smooth; }
 .cmc #planos { scroll-margin-top: 70px; }
-.cmc .planos { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px; margin-top: 34px; }
+.cmc .planos { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 22px; margin-top: 34px; max-width: 820px; margin-left: auto; margin-right: auto; }
+.cmc .plano p.periodos { flex: 0 0 auto; align-self: stretch; height: auto; font-size: .88rem; color: var(--muted); margin: 6px 0 0; padding: 8px 10px; background: var(--paper, #F3EFE6); border-radius: 8px; }
 .cmc .plano { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 26px; display: flex; flex-direction: column; }
 .cmc .plano h3 { font-size: 1.2rem; }
 .cmc .plano .preco { font-family: "Space Grotesk", sans-serif; font-size: 2.2rem; font-weight: 700; margin: 12px 0 4px; }

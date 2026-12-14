@@ -118,6 +118,32 @@ const ORDEM: PlanoId[] = [
   "cct-mensal",
 ];
 
+// Duas escolhas separadas: o produto e, depois, o período (anual por padrão).
+type ProdutoId = "combo" | "connect" | "cct";
+const PRODUTOS: Record<ProdutoId, { nome: string; desc: string; selo?: string; anual: PlanoId; mensal: PlanoId | null }> = {
+  combo: {
+    nome: "Connect + CCT",
+    desc: "A ferramenta que monta o cálculo pela sua IA e os cursos do Prof. Vicelmo.",
+    selo: "Mais completo",
+    anual: "combo-anual",
+    mensal: "combo-mensal",
+  },
+  connect: {
+    nome: "Calc Machine Connect",
+    desc: "Só a ferramenta que monta o cálculo pela sua IA. Sem os cursos do CCT.",
+    anual: "connect-anual",
+    mensal: null,
+  },
+  cct: {
+    nome: "Clube do Cálculo Trabalhista",
+    desc: "Só os cursos do Prof. Vicelmo, com certificado.",
+    anual: "cct-anual",
+    mensal: "cct-mensal",
+  },
+};
+const produtoDoPlano = (id: PlanoId): ProdutoId =>
+  id.startsWith("combo") ? "combo" : id.startsWith("connect") ? "connect" : "cct";
+
 export const Route = createFileRoute("/oferta/")({
   head: () => ({
     meta: [
@@ -204,6 +230,13 @@ const FAQ = [
 
 function Oferta() {
   const [planoId, setPlanoId] = useState<PlanoId>("combo-anual");
+  // Vindo da página do Connect (?produto=), o CCT avulso não aparece: só as duas opções de lá.
+  const [soConnect, setSoConnect] = useState(false);
+  const produto = produtoDoPlano(planoId);
+  const escolherProduto = (id: ProdutoId) => {
+    const p = PRODUTOS[id];
+    setPlanoId(PLANOS[planoId].mensal && p.mensal ? p.mensal : p.anual);
+  };
   const [nome, setNome] = useState("");
   const [email, setEmail] = useState("");
   const [telefone, setTelefone] = useState("");
@@ -220,6 +253,16 @@ function Oferta() {
     // ?plano= vem da página do Connect / checkout com o plano já escolhido.
     const pedido = new URLSearchParams(window.location.search).get("plano");
     if (pedido && pedido in PLANOS) setPlanoId(pedido as PlanoId);
+    const prod = new URLSearchParams(window.location.search).get("produto");
+    if (prod === "combo" || prod === "connect") {
+      setSoConnect(true);
+      const periodo = new URLSearchParams(window.location.search).get("periodo");
+      const p = PRODUTOS[prod];
+      setPlanoId(periodo === "mensal" && p.mensal ? p.mensal : p.anual);
+      // No celular o formulário fica abaixo do texto: quem já escolheu o produto vai direto a ele.
+      if (window.innerWidth < 1024)
+        setTimeout(() => document.getElementById("of-checkout")?.scrollIntoView({ behavior: "smooth", block: "start" }), 300);
+    }
   }, []);
 
   // Captura parcial: salva assim que houver e-mail válido ou WhatsApp com DDD.
@@ -295,8 +338,6 @@ function Oferta() {
     window.location.href = url;
   };
 
-  let grupoAnterior = "";
-
   return (
     <div className="of min-h-screen bg-[#0F1F1A] text-white">
       <style>{OF_CSS}</style>
@@ -353,7 +394,7 @@ function Oferta() {
               </div>
             </div>
 
-            <div className="lg:sticky lg:top-6">
+            <div id="of-checkout" className="lg:sticky lg:top-6 scroll-mt-4">
               <div className="bg-white/5 border-2 border-[#E8552B]/60 rounded-2xl p-6 md:p-7 shadow-2xl">
                 {destino ? (
                   <div className="of-entra text-center py-6">
@@ -372,48 +413,79 @@ function Oferta() {
                   </div>
                 ) : (
                   <form onSubmit={(e) => e.preventDefault()} noValidate>
-                    <h2 className="text-xl font-black mb-3 flex items-center gap-2.5"><span className="of-n">1</span>Escolha seu plano</h2>
-                    <div
-                      role="radiogroup"
-                      aria-label="Escolha seu plano"
-                      className="space-y-2 mb-6"
-                    >
-                      {ORDEM.map((id) => {
-                        const pl = PLANOS[id];
-                        const ativo = id === planoId;
-                        const titulo = pl.grupo !== grupoAnterior ? pl.grupo : null;
-                        grupoAnterior = pl.grupo;
-                        return (
-                          <div key={id}>
-                            {titulo && (
-                              <p className="text-sm font-semibold text-white/55 mt-4 mb-2">
-                                {titulo}
-                              </p>
-                            )}
+                    <h2 className="text-xl font-black mb-3 flex items-center gap-2.5"><span className="of-n">1</span>Escolha o produto</h2>
+                    <div role="radiogroup" aria-label="Escolha o produto" className="space-y-2 mb-4">
+                      {(Object.keys(PRODUTOS) as ProdutoId[])
+                        .filter((id) => !(soConnect && id === "cct"))
+                        .map((id) => {
+                          const pr = PRODUTOS[id];
+                          const ativo = id === produto;
+                          const anual = PLANOS[pr.anual];
+                          return (
                             <label
-                              className={`of-plano relative flex flex-wrap sm:flex-nowrap items-center gap-x-3 gap-y-1 rounded-xl border-2 px-4 py-3 cursor-pointer ${ativo ? "ativo border-[#E8552B] bg-[#E8552B]/15" : "border-white/15 hover:border-white/35"}`}
+                              key={id}
+                              className={`of-plano relative flex items-center gap-3 rounded-xl border-2 px-4 py-3 cursor-pointer ${ativo ? "ativo border-[#E8552B] bg-[#E8552B]/15" : "border-white/15 hover:border-white/35"}`}
                             >
-                              <input
-                                type="radio"
-                                name="plano"
-                                checked={ativo}
-                                onChange={() => setPlanoId(id)}
-                                className="of-radio shrink-0"
-                              />
+                              <input type="radio" name="produto" checked={ativo} onChange={() => escolherProduto(id)} className="of-radio shrink-0" />
                               <span className="flex-1 min-w-0">
-                                <span className="font-black block leading-tight">{pl.nome}</span>
-                                <span className="text-xs text-white/60 block">{pl.desc}</span>
-                                {pl.selo && (
-                                  <span className="inline-block mt-1 bg-[#E8552B] rounded-full px-2 py-0.5 text-[11px] font-bold">
-                                    {pl.selo}
-                                  </span>
-                                )}
+                                <span className="font-black block leading-tight">
+                                  {pr.nome}
+                                  {pr.selo && (
+                                    <span className="ml-2 align-middle inline-block bg-[#E8552B] rounded-full px-2 py-0.5 text-[11px] font-bold">{pr.selo}</span>
+                                  )}
+                                </span>
+                                <span className="text-xs text-white/60 block mt-0.5">{pr.desc}</span>
                               </span>
-                              <PrecoPlano p={pl} />
+                              <span className="text-right whitespace-nowrap text-sm">
+                                <span className="block font-black text-[#ff8a5c]">
+                                  {anual.parcelas}x {brl(anual.cartao / anual.parcelas)}
+                                </span>
+                                <span className="block text-white/55 text-[11px]">no anual</span>
+                              </span>
                             </label>
-                          </div>
+                          );
+                        })}
+                    </div>
+
+                    <p className="text-sm font-bold mb-2">Período</p>
+                    <div role="radiogroup" aria-label="Período" className="of-periodo grid grid-cols-2 gap-1 rounded-xl bg-white/10 p-1 mb-2">
+                      {(["anual", "mensal"] as const).map((per) => {
+                        const pr = PRODUTOS[produto];
+                        const alvo = per === "anual" ? pr.anual : pr.mensal;
+                        const ativo = per === "anual" ? !plano.mensal : plano.mensal;
+                        return (
+                          <button
+                            key={per}
+                            type="button"
+                            role="radio"
+                            aria-checked={ativo}
+                            disabled={!alvo}
+                            onClick={() => alvo && setPlanoId(alvo)}
+                            className={`rounded-lg py-2 px-3 text-sm font-bold leading-tight ${ativo ? "bg-white text-[#0F1F1A] shadow" : "text-white/80 hover:text-white"} disabled:opacity-40 disabled:cursor-not-allowed`}
+                          >
+                            <span className="block">{per === "anual" ? "Anual" : "Mensal"}</span>
+                            <span className={`block text-[11px] font-semibold ${ativo ? "text-[#E8552B]" : "text-white/50"}`}>
+                              {per === "anual" ? "pague 10, use 12" : alvo ? "renova todo mês" : "só no Connect + CCT"}
+                            </span>
+                          </button>
                         );
                       })}
+                    </div>
+                    {!PRODUTOS[produto].mensal && (
+                      <p className="text-xs text-white/65 mb-2">
+                        O Connect sozinho é só anual. Quer pagar por mês?{" "}
+                        <button type="button" onClick={() => setPlanoId("combo-mensal")} className="underline font-bold text-[#ff8a5c]">
+                          Connect + CCT mensal por {brl(PLANOS["combo-mensal"].pix)}
+                        </button>
+                      </p>
+                    )}
+
+                    <div key={planoId} className="of-entra rounded-xl border border-white/15 bg-white/5 px-4 py-3 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2 [&>span:last-child]:pl-0">
+                      <span className="min-w-0">
+                        <span className="block font-black leading-tight">{plano.nome}</span>
+                        <span className="block text-xs text-white/60">{plano.desc}</span>
+                      </span>
+                      <PrecoPlano p={plano} />
                     </div>
 
                     <h2 className="text-xl font-black mb-3 mt-2 flex items-center gap-2.5"><span className="of-n">2</span>Seus dados</h2>
